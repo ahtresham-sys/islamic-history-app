@@ -182,4 +182,24 @@ test("Full-stack Node.js server API, Auth, Study Sync, Notes, Search & Quiz", as
     assert.equal(hist.status, 200);
     assert.ok(hist.json.history.length >= 1);
   });
+
+  await t.test("Vercel serverless handler exports & /tmp data dir configuration", () => {
+    const appHandler = require("../server");
+    const vercelEntry = require("../api/index");
+    const { createConfig } = require("../src/config");
+    assert.equal(typeof appHandler, "function");
+    assert.equal(typeof appHandler.createAppServer, "function");
+    assert.equal(typeof vercelEntry, "function");
+
+    const prevVercel = process.env.VERCEL;
+    process.env.VERCEL = "1";
+    try {
+      const cfg = createConfig();
+      assert.equal(cfg.isVercel, true);
+      assert.ok(cfg.dataDir.startsWith(os.tmpdir()));
+    } finally {
+      if (prevVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = prevVercel;
+    }
+  });
 });

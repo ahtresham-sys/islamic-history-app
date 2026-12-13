@@ -60,16 +60,16 @@ function serveStaticAsset(rootDir, pathname, res) {
 }
 
 /**
- * Create configured HTTP server and backing full-stack services.
+ * Create request handler function (req, res) compatible with both http.createServer and Vercel serverless.
  */
-function createAppServer(overrides = {}) {
+function createAppContext(overrides = {}) {
   const config = createConfig(overrides);
   const store = new JsonStore(config.dbPath);
   const auth = new AuthService(store, config);
   const catalog = new CatalogService(config.rootDir, config.sessionSecret);
   const handleApi = createApiRouter({ config, store, auth, catalog });
 
-  const server = http.createServer(async (req, res) => {
+  async function requestHandler(req, res) {
     applySecurityHeaders(res);
 
     let parsedUrl;
@@ -88,10 +88,33 @@ function createAppServer(overrides = {}) {
     }
 
     return serveStaticAsset(config.rootDir, parsedUrl.pathname, res);
-  });
+  }
 
-  return { server, config, store, auth, catalog };
+  return { requestHandler, config, store, auth, catalog };
 }
+
+/**
+ * Create configured HTTP server and backing full-stack services for local Node runs.
+ */
+function createAppServer(overrides = {}) {
+  const ctx = createAppContext(overrides);
+  const server = http.createServer(ctx.requestHandler);
+  return { server, app: ctx.requestHandler, ...ctx };
+}
+
+let cachedHandler = null;
+/**
+ * Serverless / Express-style callable request handler exported for Vercel & tooling.
+ */
+function app(req, res) {
+  if (!cachedHandler) {
+    cachedHandler = createAppContext().requestHandler;
+  }
+  return cachedHandler(req, res);
+}
+
+app.createAppServer = createAppServer;
+app.createAppContext = createAppContext;
 
 if (require.main === module) {
   const { server, config, catalog } = createAppServer();
@@ -119,4 +142,4 @@ if (require.main === module) {
   process.on("SIGTERM", shutdown);
 }
 
-module.exports = { createAppServer };
+module.exports = app;

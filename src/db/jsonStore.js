@@ -22,21 +22,22 @@ const DEFAULT_STORE = () => ({
 class JsonStore {
   constructor(dbPath) {
     this.dbPath = dbPath;
+    this.memoryOnly = false;
     this.writeQueue = Promise.resolve();
     this.data = this._loadOrInit();
   }
 
   _loadOrInit() {
-    const dir = path.dirname(this.dbPath);
-    fs.mkdirSync(dir, { recursive: true });
-
-    if (!fs.existsSync(this.dbPath)) {
-      const initial = DEFAULT_STORE();
-      this._writeSync(initial);
-      return initial;
-    }
-
     try {
+      const dir = path.dirname(this.dbPath);
+      fs.mkdirSync(dir, { recursive: true });
+
+      if (!fs.existsSync(this.dbPath)) {
+        const initial = DEFAULT_STORE();
+        this._writeSync(initial);
+        return initial;
+      }
+
       const raw = fs.readFileSync(this.dbPath, "utf8");
       const parsed = JSON.parse(raw);
       return {
@@ -49,12 +50,15 @@ class JsonStore {
         searchStats: parsed.searchStats || {}
       };
     } catch (_err) {
-      const backupPath = `${this.dbPath}.corrupt.${Date.now()}.bak`;
-      try {
-        fs.copyFileSync(this.dbPath, backupPath);
-      } catch (_ignore) {}
       const fresh = DEFAULT_STORE();
-      this._writeSync(fresh);
+      try {
+        if (fs.existsSync(this.dbPath)) {
+          fs.copyFileSync(this.dbPath, `${this.dbPath}.corrupt.${Date.now()}.bak`);
+        }
+        this._writeSync(fresh);
+      } catch (_fsErr) {
+        this.memoryOnly = true;
+      }
       return fresh;
     }
   }
@@ -70,11 +74,16 @@ class JsonStore {
    */
   flush() {
     this.data.meta.updatedAt = new Date().toISOString();
+    if (this.memoryOnly) return Promise.resolve();
     const snapshot = JSON.stringify(this.data, null, 2);
     this.writeQueue = this.writeQueue.then(async () => {
-      const tmpPath = `${this.dbPath}.${process.pid}.${Date.now()}.tmp`;
-      await fs.promises.writeFile(tmpPath, snapshot, "utf8");
-      await fs.promises.rename(tmpPath, this.dbPath);
+      try {
+        const tmpPath = `${this.dbPath}.${process.pid}.${Date.now()}.tmp`;
+        await fs.promises.writeFile(tmpPath, snapshot, "utf8");
+        await fs.promises.rename(tmpPath, this.dbPath);
+      } catch (_err) {
+        this.memoryOnly = true;
+      }
     });
     return this.writeQueue;
   }
