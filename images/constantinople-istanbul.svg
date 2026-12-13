@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420">
+  <defs>
+    <linearGradient id="skyIst" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172038"/>
+      <stop offset="55%" stop-color="#6e4b52"/>
+      <stop offset="100%" stop-color="#f2ba6b"/>
+    </linearGradient>
+    <linearGradient id="bosphorus" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#17445c"/>
+      <stop offset="50%" stop-color="#2a6f8f"/>
+      <stop offset="100%" stop-color="#17445c"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="420" fill="url(#skyIst)"/>
+  <circle cx="450" cy="235" r="140" fill="#ffe19c" opacity="0.35"/>
+  <!-- Ottoman Domes & Minarets Silhouette -->
+  <path d="M 335 240 Q 450 115 565 240 Z" fill="#1e2d3b"/>
+  <path d="M 235 255 Q 305 180 375 255 Z" fill="#1e2d3b"/>
+  <path d="M 525 255 Q 595 180 665 255 Z" fill="#1e2d3b"/>
+  <rect x="190" y="235" width="520" height="80" fill="#233444"/>
+  <!-- Slender Pencil Minarets -->
+  <g fill="#26384a">
+    <rect x="180" y="88" width="12" height="210"/>
+    <polygon points="178,88 186,48 194,88"/>
+    <rect x="275" y="108" width="11" height="190"/>
+    <polygon points="273,108 280.5,72 288,108"/>
+    <rect x="614" y="108" width="11" height="190"/>
+    <polygon points="612,108 619.5,72 627,108"/>
+    <rect x="708" y="88" width="12" height="210"/>
+    <polygon points="706,88 714,48 722,88"/>
+  </g>
+  <!-- Theodosian Walls Foreground -->
+  <rect x="0" y="302" width="900" height="28" fill="#524538"/>
+  <!-- Bosphorus Waters -->
+  <rect x="0" y="328" width="900" height="92" fill="url(#bosphorus)"/>
+  <path d="M 80 362 Q 190 352 300 362 T 520 362 T 740 362" fill="none" stroke="#ffd88a" stroke-width="2" opacity="0.5"/>
+  <rect x="10" y="10" width="880" height="400" rx="10" fill="none" stroke="#d4a437" stroke-width="2" opacity="0.65"/>
+</svg>

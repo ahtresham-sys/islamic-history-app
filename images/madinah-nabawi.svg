@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420">
+  <defs>
+    <linearGradient id="skyMad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#093026"/>
+      <stop offset="55%" stop-color="#19614b"/>
+      <stop offset="100%" stop-color="#f2cd7b"/>
+    </linearGradient>
+    <linearGradient id="greenDome" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22996e"/>
+      <stop offset="100%" stop-color="#0b553b"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="420" fill="url(#skyMad)"/>
+  <circle cx="450" cy="240" r="170" fill="#ffe6a0" opacity="0.22"/>
+  <!-- Minarets -->
+  <rect x="190" y="96" width="22" height="220" fill="#efe2c4"/>
+  <rect x="184" y="152" width="34" height="8" rx="2" fill="#d4a437"/>
+  <path d="M 186 96 L 201 52 L 216 96 Z" fill="#d4a437"/>
+  <rect x="688" y="96" width="22" height="220" fill="#efe2c4"/>
+  <rect x="682" y="152" width="34" height="8" rx="2" fill="#d4a437"/>
+  <path d="M 684 96 L 699 52 L 714 96 Z" fill="#d4a437"/>
+  <!-- Green Dome (Al-Qubbah al-Khadra) -->
+  <path d="M 378 232 Q 378 135 450 112 Q 522 135 522 232 Z" fill="url(#greenDome)" stroke="#f0cd70" stroke-width="2"/>
+  <line x1="450" y1="112" x2="450" y2="85" stroke="#f0cd70" stroke-width="3"/>
+  <circle cx="450" cy="83" r="6" fill="#f0cd70"/>
+  <!-- Main Mosque Facade -->
+  <rect x="130" y="230" width="640" height="120" fill="#f2e4c7"/>
+  <rect x="130" y="222" width="640" height="12" fill="#d4a437"/>
+  <!-- Arched Portico -->
+  <g fill="#0e4a38">
+    <path d="M 165 350 L 165 278 Q 190 250 215 278 L 215 350 Z"/>
+    <path d="M 240 350 L 240 278 Q 265 250 290 278 L 290 350 Z"/>
+    <path d="M 315 350 L 315 278 Q 340 250 365 278 L 365 350 Z"/>
+    <path d="M 412 350 L 412 268 Q 450 236 488 268 L 488 350 Z" fill="#093629"/>
+    <path d="M 535 350 L 535 278 Q 560 250 585 278 L 585 350 Z"/>
+    <path d="M 610 350 L 610 278 Q 635 250 660 278 L 660 350 Z"/>
+    <path d="M 685 350 L 685 278 Q 710 250 735 278 L 735 350 Z"/>
+  </g>
+  <!-- Palm Trees Oasis -->
+  <g stroke="#2a472a" stroke-width="6" fill="none">
+    <path d="M 78 355 Q 84 295 72 245"/>
+    <path d="M 822 355 Q 816 295 828 245"/>
+  </g>
+  <g fill="#1c6142">
+    <ellipse cx="52" cy="245" rx="34" ry="8" transform="rotate(-22 52 245)"/>
+    <ellipse cx="94" cy="245" rx="34" ry="8" transform="rotate(20 94 245)"/>
+    <ellipse cx="72" cy="232" rx="30" ry="8" transform="rotate(-65 72 232)"/>
+    <ellipse cx="806" cy="245" rx="34" ry="8" transform="rotate(-20 806 245)"/>
+    <ellipse cx="848" cy="245" rx="34" ry="8" transform="rotate(22 848 245)"/>
+    <ellipse cx="828" cy="232" rx="30" ry="8" transform="rotate(65 828 232)"/>
+  </g>
+  <!-- Marble Courtyard -->
+  <rect x="0" y="348" width="900" height="72" fill="#e6d6b4"/>
+  <rect x="10" y="10" width="880" height="400" rx="10" fill="none" stroke="#d4a437" stroke-width="2" opacity="0.65"/>
+</svg>

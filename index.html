@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font-size="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History Explorer &bull; Sirah &amp; Tarikh — Guided Islamic History Encyclopedia</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
+  <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='%234A2C19' stroke='%23E5B45C' stroke-width='2'/%3E%3Cpath d='M16 47V35.5C16 30.5 22 26 32 21C42 26 48 30.5 48 35.5V47H16Z' fill='%23E5B45C'/%3E%3Crect x='12.5' y='24' width='3.8' height='23' rx='1.6' fill='%23E5B45C'/%3E%3Cpath d='M12.2 24L14.4 18.5L16.6 24Z' fill='%23FFF8ED'/%3E%3Crect x='47.7' y='24' width='3.8' height='23' rx='1.6' fill='%23E5B45C'/%3E%3Cpath d='M47.4 24L49.6 18.5L51.8 24Z' fill='%23FFF8ED'/%3E%3Cpath d='M32 14.5L33.7 18.5L32 20.6L30.3 18.5Z' fill='%23FFF8ED'/%3E%3Cpath d='M27.5 47V39.5C27.5 36.8 29.5 34.8 32 34.8C34.5 34.8 36.5 36.8 36.5 39.5V47H27.5Z' fill='%234A2C19'/%3E%3Crect x='11' y='46.2' width='42' height='3.2' rx='1.6' fill='%23FFF8ED' opacity='0.9'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Geometric Top Accent -->
+  <div class="top-pattern-bar" aria-hidden="true"></div>
+
+  <!-- Header & App Menu Trigger -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-left-cluster">
+        <button
+          id="menuToggleBtn"
+          class="hamburger-btn"
+          type="button"
+          aria-label="Open app menu"
+          aria-expanded="false"
+          aria-controls="appNavDrawer"
+          title="Menu"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="2.6" rx="1.3" fill="currentColor" />
+            <rect x="3" y="10.7" width="18" height="2.6" rx="1.3" fill="currentColor" />
+            <rect x="3" y="16.4" width="18" height="2.6" rx="1.3" fill="currentColor" />
+          </svg>
+        </button>
+
+        <div class="brand" id="brandHome" role="button" tabindex="0" title="Return to home">
+          <div class="brand-emblem brand-emblem-mosque" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
+              <rect x="2" y="2" width="36" height="36" rx="9" fill="#4A2C19"/>
+              <path d="M11 29V22C11 19 14.5 16.5 20 13.5C25.5 16.5 29 19 29 22V29H11Z" fill="#E5B45C"/>
+              <rect x="8.5" y="15" width="2.2" height="14" rx="1" fill="#E5B45C"/>
+              <path d="M8.5 15L9.6 12L10.7 15Z" fill="#FFF8ED"/>
+              <rect x="29.3" y="15" width="2.2" height="14" rx="1" fill="#E5B45C"/>
+              <path d="M29.3 15L30.4 12L31.5 15Z" fill="#FFF8ED"/>
+              <path d="M20 9.5L21 12L20 13.2L19 12Z" fill="#FFF8ED"/>
+              <rect x="8" y="28.5" width="24" height="2" rx="1" fill="#FFF8ED" opacity="0.85"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">History Explorer &bull; Sirah &amp; Tarikh</h1>
+            <p class="brand-subtitle">Discover Islamic History &bull; Prophet Muhammad ﷺ &bull; Sahabah &bull; Battles &bull; 8 Eras</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions header-actions-compact">
+        <button id="activeSectionBadge" class="active-section-pill hide-sm" type="button" title="Open navigation menu">
+          <span id="activeSectionLabel">Home &amp; Guided Path</span>
+          <span aria-hidden="true">&#9662;</span>
+        </button>
+        <div class="lang-switcher" role="group" aria-label="Language choice">
+          <button class="lang-btn active" data-lang-choice="en" title="Read in English">English</button>
+          <button class="lang-btn" data-lang-choice="ur" title="اردو میں پڑھیں">اردو</button>
+        </div>
+        <button id="studyGuideBtn" class="btn btn-sm btn-outline header-guide-btn" title="Open Beginner's Key Terms &amp; Study Guide">
+          <span>&#128214;</span>
+          <span class="hide-xs" id="studyGuideBtnLabel">Key Terms</span>
+        </button>
+        <button id="accountBtn" class="btn btn-sm btn-outline header-account-btn" title="Server Sync &amp; Study Account">
+          <span class="sync-dot" id="syncStatusDot" aria-hidden="true"></span>
+          <span class="hide-xs" id="accountBtnLabel">Study Account</span>
+        </button>
+        <button id="fullscreenToggle" class="icon-btn" type="button" title="Toggle Full Screen" aria-label="Toggle full screen">
+          <span id="fullscreenIcon">&#x26F6;</span>
+        </button>
+        <button id="themeToggle" class="icon-btn" title="Toggle Light / Dark Theme" aria-label="Toggle theme">
+          <span id="themeIcon">&#9790;</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Real-App Slide-Out Navigation Drawer -->
+  <div id="navDrawerBackdrop" class="nav-drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="appNavDrawer" class="nav-drawer" aria-label="Primary app navigation" aria-hidden="true">
+    <div class="nav-drawer-header">
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <svg viewBox="0 0 40 40" width="32" height="32" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="36" height="36" rx="9" fill="#4A2C19"/>
+          <path d="M11 29V22C11 19 14.5 16.5 20 13.5C25.5 16.5 29 19 29 22V29H11Z" fill="#E5B45C"/>
+          <rect x="8.5" y="15" width="2.2" height="14" rx="1" fill="#E5B45C"/>
+          <rect x="29.3" y="15" width="2.2" height="14" rx="1" fill="#E5B45C"/>
+        </svg>
+        <strong class="nav-drawer-title" id="drawerMenuHeading">Menu</strong>
+      </div>
+      <button id="closeDrawerBtn" class="modal-close-btn" type="button" aria-label="Close navigation menu">&times;</button>
+    </div>
+
+    <nav class="nav-drawer-body" aria-label="Primary sections">
+      <div class="nav-tabs nav-drawer-list" id="mainTabs">
+        <button class="nav-tab active" data-tab="overview">
+          <em class="nav-tab-icon" aria-hidden="true">&#127968;</em>
+          <span>Home &amp; Guided Path</span>
+          <span class="tab-match-badge hidden" data-tab-badge="overview"></span>
+        </button>
+        <button class="nav-tab" data-tab="seerah">
+          <em class="nav-tab-icon" aria-hidden="true">&#128332;</em>
+          <span>Prophet Muhammad ﷺ (Seerah)</span>
+          <span class="tab-match-badge hidden" data-tab-badge="seerah"></span>
+        </button>
+        <button class="nav-tab" data-tab="hadith">
+          <em class="nav-tab-icon" aria-hidden="true">&#128220;</em>
+          <span>Hadith Library</span>
+          <span class="tab-match-badge hidden" data-tab-badge="hadith"></span>
+        </button>
+        <button class="nav-tab" data-tab="hadith-narrators">
+          <em class="nav-tab-icon" aria-hidden="true">&#128101;</em>
+          <span>Sahaba Narrators</span>
+          <span class="tab-match-badge hidden" data-tab-badge="hadith-narrators"></span>
+        </button>
+        <button class="nav-tab" data-tab="hadith-categories">
+          <em class="nav-tab-icon" aria-hidden="true">&#127991;</em>
+          <span>Hadith Categories</span>
+          <span class="tab-match-badge hidden" data-tab-badge="hadith-categories"></span>
+        </button>
+        <button class="nav-tab" data-tab="hadith-collections">
+          <em class="nav-tab-icon" aria-hidden="true">&#128218;</em>
+          <span>Hadith Collections</span>
+          <span class="tab-match-badge hidden" data-tab-badge="hadith-collections"></span>
+        </button>
+        <button class="nav-tab" data-tab="hadith-bookmarks">
+          <em class="nav-tab-icon" aria-hidden="true">&#9733;</em>
+          <span>Bookmarked Hadith</span>
+          <span class="badge-count" id="hadithDrawerFavBadge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="wars">
+          <em class="nav-tab-icon" aria-hidden="true">&#9876;</em>
+          <span>Battles &amp; Wars (Ghazwat)</span>
+          <span class="tab-match-badge hidden" data-tab-badge="wars"></span>
+        </button>
+        <button class="nav-tab" data-tab="sahaba">
+          <em class="nav-tab-icon" aria-hidden="true">&#128214;</em>
+          <span>Sahabah (Companions)</span>
+          <span class="tab-match-badge hidden" data-tab-badge="sahaba"></span>
+        </button>
+        <button class="nav-tab" data-tab="sons">
+          <em class="nav-tab-icon" aria-hidden="true">&#127807;</em>
+          <span>Sons &amp; Family Trees</span>
+          <span class="tab-match-badge hidden" data-tab-badge="sons"></span>
+        </button>
+        <button class="nav-tab" data-tab="eras">
+          <em class="nav-tab-icon" aria-hidden="true">&#127963;</em>
+          <span>1,400-Year History (Eras)</span>
+          <span class="tab-match-badge hidden" data-tab-badge="eras"></span>
+        </button>
+        <button class="nav-tab" data-tab="bookmarks">
+          <em class="nav-tab-icon" aria-hidden="true">&#128278;</em>
+          <span>Saved &amp; History</span>
+          <span class="badge-count" id="bookmarkCount">0</span>
+        </button>
+        <button class="nav-tab" data-tab="quiz">
+          <em class="nav-tab-icon" aria-hidden="true">&#10024;</em>
+          <span>Knowledge Quiz</span>
+          <span class="tab-match-badge hidden" data-tab-badge="quiz"></span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="nav-drawer-footer">
+      <div class="lang-switcher" role="group" aria-label="Drawer language choice" style="width:100%; justify-content:center;">
+        <button class="lang-btn active" data-lang-choice="en" style="flex:1;">English</button>
+        <button class="lang-btn" data-lang-choice="ur" style="flex:1;">اردو</button>
+      </div>
+      <div class="nav-drawer-footer-btns">
+        <button class="btn btn-sm btn-outline" type="button" data-drawer-guide>&#128214; Key Terms</button>
+        <button class="btn btn-sm btn-outline" type="button" data-drawer-account>&#128100; Account</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Hero Banner (Warm Parchment Editorial Layout) -->
+  <section class="hero-section" id="heroSection">
+    <div class="hero-corner hero-corner-tl" aria-hidden="true"></div>
+    <div class="hero-corner hero-corner-tr" aria-hidden="true"></div>
+    <div class="hero-skyline-bg" aria-hidden="true"></div>
+    <div class="container hero-content">
+      <div class="hero-arabic" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div class="hero-kicker">Complete Guided Islamic Historical Encyclopedia</div>
+      <h2 class="hero-heading">
+        History Explorer
+      </h2>
+      <p class="hero-description">
+        Discover the rich history of Islam — Prophet Muhammad ﷺ, the Sahabah, their sons, decisive Ghazwat, and 1,400 years of civilization.
+      </p>
+
+      <!-- Ornamental Gold Diamond Divider -->
+      <div class="hero-diamond-divider" aria-hidden="true">
+        <span></span>
+        <span class="diamond-gem">&#9670;</span>
+        <span></span>
+      </div>
+
+      <!-- Primary Centered Search Row (Inspired by Mockup) -->
+      <div class="hero-search-row">
+        <div class="search-box hero-search-box" id="searchBoxContainer">
+          <span class="search-icon" aria-hidden="true">&#128269;</span>
+          <input
+            type="search"
+            id="globalSearch"
+            autocomplete="off"
+            placeholder="Ask or search any name, war/ghazwah, waqiya, caliph, or era..."
+            aria-label="Search Islamic history figures, wars, sons, and eras"
+            aria-autocomplete="list"
+            aria-controls="searchDropdown"
+          />
+          <button id="clearSearchBtn" class="clear-search-btn hidden" title="Clear search" aria-label="Clear search">&times;</button>
+          <div id="searchDropdown" class="search-dropdown hidden" role="listbox" aria-label="Instant search results"></div>
+        </div>
+        <div class="lang-switcher hero-lang-switcher" role="group" aria-label="Hero language choice">
+          <button class="lang-btn active" data-lang-choice="en" title="Read in English">English</button>
+          <button class="lang-btn" data-lang-choice="ur" title="اردو میں پڑھیں">اردو</button>
+        </div>
+        <button class="btn btn-primary hero-search-btn" id="heroSearchBtn" type="button">
+          <span>&#128269;</span> <span id="heroSearchBtnLabel">Search</span>
+        </button>
+      </div>
+
+      <div class="quick-topics" aria-label="Popular searches">
+        <span class="quick-topics-label">Try these topics:</span>
+        <button class="topic-pill" data-quick-open="prophet-muhammad">&#128332; Life of Prophet ﷺ</button>
+        <button class="topic-pill" data-quick-open="abu-bakr-al-siddiq">&#128214; Abu Bakr (RA)</button>
+        <button class="topic-pill" data-quick-open="umar-ibn-al-khattab">&#128214; Umar al-Faruq (RA)</button>
+        <button class="topic-pill" data-quick-open="ali-ibn-abi-talib">&#128214; Ali ibn Abi Talib (RA)</button>
+        <button class="topic-pill" data-quick-search="Badr">&#9876; Battle of Badr</button>
+        <button class="topic-pill" data-quick-search="Baghdad">&#127963; Islamic Golden Age</button>
+        <button class="topic-pill" data-quick-search="Jerusalem">&#128332; Jerusalem</button>
+      </div>
+
+      <div class="hero-quick-actions">
+        <button class="btn btn-primary" id="startGuidedTourBtn">
+          <span>&#9733;</span> <span id="startGuidedTourLabel">Start Guided Journey (Chapter 1)</span>
+        </button>
+        <button class="btn btn-outline" data-jump-figure="prophet-muhammad">Read Prophet Muhammad ﷺ Profile</button>
+        <button class="btn btn-outline" data-jump-tab="wars">Battles &amp; Wars History</button>
+        <button class="btn btn-outline" data-jump-tab="hadith">&#128220; Hadith Library</button>
+        <button class="btn btn-outline" data-jump-tab="hadith-narrators">&#128101; 7 Sahaba Narrators</button>
+        <button class="btn btn-outline" data-jump-tab="eras">1,400-Year Timeline</button>
+        <button class="btn btn-outline" id="randomGemBtn">&#10024; Surprise Me with a Story</button>
+      </div>
+
+      <div class="hero-stats" id="heroStats">
+        <!-- Populated dynamically from loaded data -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="container main-content" id="mainContent">
+    <!-- Dynamic Search Results Banner -->
+    <div id="searchBanner" class="search-banner hidden">
+      <div class="search-banner-info">
+        <span id="searchSummaryText">Showing results</span>
+        <div id="searchQuickTabs" class="search-quick-tabs"></div>
+      </div>
+      <button class="btn btn-sm btn-outline" id="resetFiltersBtn">Clear Search</button>
+    </div>
+
+    <!-- Section: Overview & Guided Path -->
+    <section id="tab-overview" class="tab-panel active">
+      <!-- Guided 5-Step Journey -->
+      <div class="guided-journey-card card-surface" id="guidedJourneySection">
+        <div class="guided-header">
+          <div>
+            <span class="section-eyebrow">Step-by-Step Guided Roadmap</span>
+            <h2>Complete History in 6 Easy Steps</h2>
+            <p class="guided-subtitle">New to Islamic history or studying deeply? Follow this chronological path from Makkah to today. Your reading progress saves automatically.</p>
+          </div>
+          <div class="guided-overall-progress" id="guidedOverallProgress">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="guided-steps-grid" id="guidedStepsGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Historical Gem Spotlight + Beginner Key Terms Strip -->
+      <div class="insight-strip-grid">
+        <div class="did-you-know-card card-surface" id="didYouKnowCard">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="glossary-preview-card card-surface">
+          <div class="glossary-preview-top">
+            <div>
+              <span class="section-eyebrow">Easy Understanding</span>
+              <h3>Essential Terms at a Glance</h3>
+            </div>
+            <button class="btn btn-sm btn-outline" id="openGlossaryFromHomeBtn">Full Study Guide &rarr;</button>
+          </div>
+          <div class="mini-glossary-pills">
+            <div class="glossary-chip"><strong>Seerah</strong> &mdash; Life story of Prophet Muhammad ﷺ</div>
+            <div class="glossary-chip"><strong>Sahabah (RA)</strong> &mdash; Companions who saw &amp; believed in him</div>
+            <div class="glossary-chip"><strong>Tabi'un</strong> &mdash; Next generation taught by the Sahabah</div>
+            <div class="glossary-chip"><strong>Ahl al-Bayt</strong> &mdash; Noble household of the Prophet ﷺ</div>
+            <div class="glossary-chip"><strong>1 AH (622 CE)</strong> &mdash; Start of Islamic Hijri calendar</div>
+            <div class="glossary-chip"><strong>Ashara Mubashara</strong> &mdash; 10 Sahabah promised Paradise</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guided Starting Points -->
+      <div class="spotlight-section" id="spotlightSection">
+        <div class="spotlight-header">
+          <div>
+            <span class="section-eyebrow">Curated Explorations</span>
+            <h2>Jump Straight Into a Theme</h2>
+          </div>
+        </div>
+        <div class="spotlight-grid">
+          <article class="spotlight-card spotlight-emerald" tabindex="0" role="button" data-jump-figure="prophet-muhammad">
+            <div class="spotlight-tag">The Final Messenger ﷺ</div>
+            <h3>Prophet Muhammad ﷺ</h3>
+            <p>Read his complete life story, role as Mercy to the Worlds, wives, children &amp; 15 chronological chapters.</p>
+            <span class="spotlight-cta">Open Biography &rarr;</span>
+          </article>
+
+          <article class="spotlight-card spotlight-gold" tabindex="0" role="button" data-jump-tab="sahaba" data-preset-filter="Rightly Guided Caliphs">
+            <div class="spotlight-tag">Al-Khulafa al-Rashidun</div>
+            <h3>The Four Caliphs</h3>
+            <p>Abu Bakr, Umar, Uthman &amp; Ali (RA) — how they preserved the Quran, justice, and unity after 11 AH.</p>
+            <span class="spotlight-cta">Meet the Caliphs &rarr;</span>
+          </article>
+
+          <article class="spotlight-card spotlight-teal" tabindex="0" role="button" data-jump-tab="sons">
+            <div class="spotlight-tag">Father &rarr; Son Legacy</div>
+            <h3>Sons of the Sahabah</h3>
+            <p>Trace how Abdullah ibn Umar, Hasan &amp; Husayn, Ibn Abbas, Urwah, and Usama ibn Zayd carried Islam forward.</p>
+            <span class="spotlight-cta">Explore Descendants &rarr;</span>
+          </article>
+
+          <article class="spotlight-card spotlight-amber" tabindex="0" role="button" data-jump-tab="eras">
+            <div class="spotlight-tag">1,400 Years of Civilization</div>
+            <h3>Muslim World Timeline</h3>
+            <p>From Madinah and Damascus to Baghdad's House of Wisdom, Al-Andalus, Jerusalem, and the Ottoman era.</p>
+            <span class="spotlight-cta">View All 8 Eras &rarr;</span>
+          </article>
+        </div>
+      </div>
+
+      <!-- Direct Launch Strip for Hadith & Sahaba Narrators Screens (Kept Harmonious with Home Design) -->
+      <div class="spotlight-section" id="homeHadithStrip" style="margin-top: 2rem;">
+        <div class="spotlight-header">
+          <div>
+            <span class="section-eyebrow" id="homeHadithEyebrow">Authentic Prophetic Traditions</span>
+            <h2 id="homeHadithHeading">Hadith Library &amp; Seven Major Sahaba Narrators</h2>
+          </div>
+        </div>
+        <div class="hadith-home-screens-grid">
+          <article class="spotlight-card spotlight-gold" tabindex="0" role="button" data-jump-tab="hadith">
+            <div class="spotlight-tag">Screen 1</div>
+            <h3 id="homeCardHadithLib">Hadith Library</h3>
+            <p id="homeCardHadithLibDesc">Featured Hadith of the Day, full search by wording, narrator or reference, Urdu/English &amp; Arabic mode.</p>
+            <span class="spotlight-cta">Open Hadith Library &rarr;</span>
+          </article>
+          <article class="spotlight-card spotlight-emerald" tabindex="0" role="button" data-jump-tab="hadith-narrators">
+            <div class="spotlight-tag">Screen 2</div>
+            <h3 id="homeCardNarrators">Sahaba Narrators (7)</h3>
+            <p id="homeCardNarratorsDesc">Abu Hurairah, Ibn Umar, Anas, Aisha, Ibn Abbas, Jabir &amp; Abu Sa'id (RA) with attributed counts &amp; biographies.</p>
+            <span class="spotlight-cta">Explore 7 Narrators &rarr;</span>
+          </article>
+          <article class="spotlight-card spotlight-teal" tabindex="0" role="button" data-jump-tab="hadith-categories">
+            <div class="spotlight-tag">Screen 5</div>
+            <h3 id="homeCardCategories">Hadith Categories (12)</h3>
+            <p id="homeCardCategoriesDesc">Browse Salah, Fasting, Zakat, Hajj, Knowledge, Good Manners, Patience, Charity, Family &amp; Akhirah.</p>
+            <span class="spotlight-cta">Browse Categories &rarr;</span>
+          </article>
+          <article class="spotlight-card spotlight-amber" tabindex="0" role="button" data-jump-tab="hadith-collections">
+            <div class="spotlight-tag">Screen 6</div>
+            <h3 id="homeCardCollections">Hadith Collections (6 Books)</h3>
+            <p id="homeCardCollectionsDesc">Explore Sahih al-Bukhari, Sahih Muslim, Sunan Abu Dawood, Tirmidhi, an-Nasa'i &amp; Ibn Majah.</p>
+            <span class="spotlight-cta">Browse Collections &rarr;</span>
+          </article>
+          <article class="spotlight-card spotlight-gold" tabindex="0" role="button" data-jump-tab="hadith-bookmarks">
+            <div class="spotlight-tag">Screen 7</div>
+            <h3 id="homeCardBookmarks">Bookmarked Hadith</h3>
+            <p id="homeCardBookmarksDesc">Your saved favourite Hadith and recently viewed narrations ready for quick revision and audio playback.</p>
+            <span class="spotlight-cta">Open Bookmarked Hadith &rarr;</span>
+          </article>
+        </div>
+      </div>
+
+      <!-- Illustrated Sacred Cities & Civilization Landmarks -->
+      <div class="landmark-gallery-section" id="landmarkGallerySection">
+        <div class="spotlight-header" style="margin-top: 2rem;">
+          <div>
+            <span class="section-eyebrow">Illustrated Historic Centers</span>
+            <h2>Explore Islam's Great Cities &amp; Sanctuaries</h2>
+          </div>
+        </div>
+        <div class="landmark-gallery-grid" id="landmarkGalleryGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top: 2.3rem;">
+        <div>
+          <span class="section-eyebrow">Complete Directory</span>
+          <h2>Browse All Historical Figures <span class="count-pill" id="overviewCountPill"></span></h2>
+          <p>Click any card to read their full biography, role in Islam, and interactive visual family tree.</p>
+        </div>
+        <div class="filter-group filter-wrap-inline" id="overviewRoleFilter">
+          <button class="chip active" data-filter="all">All Figures</button>
+          <button class="chip" data-filter="prophet-family">Prophet &amp; Ahl al-Bayt</button>
+          <button class="chip" data-filter="caliph">Caliphs</button>
+          <button class="chip" data-filter="sahabi">Sahabah</button>
+          <button class="chip" data-filter="son">Sons &amp; Tabi'un</button>
+        </div>
+      </div>
+      <div class="cards-grid" id="overviewGrid"></div>
+    </section>
+
+    <!-- Section: Prophet Muhammad (Seerah) -->
+    <section id="tab-seerah" class="tab-panel">
+      <div class="seerah-banner card-surface">
+        <div class="seerah-banner-top">
+          <div>
+            <span class="pill pill-gold">The Final Messenger ﷺ</span>
+            <h2>Complete Chronological Seerah of Prophet Muhammad ﷺ</h2>
+            <p>
+              Born in Makkah in the Year of the Elephant (570 CE) and passing in Madinah in 11 AH (632 CE),
+              his 23-year mission transformed humanity spiritually, morally, socially, and legally. Read chapter by chapter below,
+              or open his full biographical profile and noble family.
+            </p>
+          </div>
+          <div class="seerah-banner-actions">
+            <button class="btn btn-primary" data-jump-figure="prophet-muhammad">Open Full Profile ﷺ</button>
+            <button class="btn btn-outline" data-open-kind="seerah" data-open-id="seerah-01-lineage-birth">Read Chapter 1 &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 3-Phase Seerah Visual Arc -->
+        <div class="phase-arc-strip" id="seerahPhaseArc">
+          <button class="phase-arc-box active-phase" data-set-period="all">
+            <span class="phase-arc-title">Complete Journey</span>
+            <span class="phase-arc-dates">15 Chapters (570 – 632 CE)</span>
+          </button>
+          <button class="phase-arc-box" data-set-period="Pre-Prophethood">
+            <span class="phase-arc-title">1. Pre-Prophethood</span>
+            <span class="phase-arc-dates">Ch. 1–3 &bull; 570–610 CE</span>
+          </button>
+          <button class="phase-arc-box" data-set-period="Makkan Era">
+            <span class="phase-arc-title">2. Makkan Era</span>
+            <span class="phase-arc-dates">Ch. 4–7 &bull; 610–622 CE</span>
+          </button>
+          <button class="phase-arc-box" data-set-period="Madinan Era">
+            <span class="phase-arc-title">3. Madinan Era</span>
+            <span class="phase-arc-dates">Ch. 8–15 &bull; 1–11 AH</span>
+          </button>
+        </div>
+
+        <div class="seerah-family-strip">
+          <h3>Prophet Muhammad ﷺ — Noble Household (Click any name to read)</h3>
+          <div class="lineage-chips" id="seerahFamilyStrip"></div>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top: 2rem;">
+        <div>
+          <span class="section-eyebrow">Read Like a Book</span>
+          <h3>Chronological Seerah Chapters <span class="count-pill" id="seerahProgressPill"></span></h3>
+          <p>Click any chapter to read the complete narrative, key lessons, and Sahabah involved—with Next/Previous chapter controls inside.</p>
+        </div>
+        <div class="filter-group filter-wrap-inline" id="seerahPeriodFilter">
+          <button class="chip active" data-period="all">All Phases</button>
+          <button class="chip" data-period="Pre-Prophethood">Pre-Prophethood (570–610 CE)</button>
+          <button class="chip" data-period="Makkan Era">Makkan Era (1–13 BH)</button>
+          <button class="chip" data-period="Madinan Era">Madinan Era (1–11 AH)</button>
+        </div>
+      </div>
+      <div class="timeline-list" id="seerahTimeline"></div>
+    </section>
+
+    <!-- Section: Hadith Library & Seven Major Sahaba Narrators -->
+    <section id="tab-hadith" class="tab-panel">
+      <div class="hadith-subnav-host" data-hadith-subnav="hadith"></div>
+      <div class="hadith-hero-card card-surface">
+        <div class="hadith-hero-top">
+          <div>
+            <span class="section-eyebrow" id="hadithEyebrow">Authentic Sunnah &amp; Narrators</span>
+            <h2 id="hadithPageHeading">Explore the Hadith of Prophet Muhammad ﷺ</h2>
+            <p class="hadith-subtitle" id="hadithPageSubtitle">
+              Learn the teachings, wisdom and Sunnah of Prophet Muhammad ﷺ through authentic Hadith.
+            </p>
+          </div>
+          <div class="hadith-hero-tools">
+            <div class="lang-switcher" role="group" aria-label="Hadith language choice">
+              <button class="lang-btn active" data-lang-choice="en">English</button>
+              <button class="lang-btn" data-lang-choice="ur">اردو</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" id="hadithArabicFocusBtn" aria-pressed="false">
+              <span>&#1593;</span> <span id="hadithArabicFocusLabel">Arabic Reading Mode</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hadith-search-row">
+          <div class="search-box hadith-search-box">
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input
+              type="search"
+              id="hadithSearchInput"
+              autocomplete="off"
+              placeholder="Search by Hadith wording, narrator, topic, or reference number (e.g. Bukhari 8, Patience)..."
+              aria-label="Search Hadith by wording, narrator, topic, or reference"
+            />
+          </div>
+          <button type="button" class="btn btn-sm btn-outline hidden" id="resetHadithFiltersBtn">Reset Filters</button>
+        </div>
+
+        <div class="hadith-accuracy-banner" id="hadithAccuracyNote"></div>
+      </div>
+
+      <!-- Featured Hadith of the Day -->
+      <div id="hadithOfDayBox" class="hadith-daily-wrap"></div>
+
+      <!-- Seven Major Sahaba Narrators (Al-Mukthirun) -->
+      <div class="hadith-section-block">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow" id="narratorsEyebrow">Al-Mukthirun (Foremost Transmitters)</span>
+            <h3 id="narratorsHeading">Explore the Seven Major Sahaba Narrators</h3>
+            <p id="narratorsSubtitle">
+              Traditional attributed narration counts reflect repeated transmission chains (isnad routes) across classical compilations—distinct from unique authentic Hadith totals.
+            </p>
+          </div>
+        </div>
+        <div class="narrators-grid" id="hadithNarratorsGrid"></div>
+      </div>
+
+      <!-- Browse Major Hadith Collections (The 6 Books) -->
+      <div class="hadith-section-block">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow" id="collectionsEyebrow">Al-Kutub al-Sittah</span>
+            <h3 id="collectionsHeading">Browse Major Hadith Collections</h3>
+            <p id="collectionsSubtitle">Select any major Hadith compilation to study verified narrations from that source.</p>
+          </div>
+        </div>
+        <div class="collections-grid" id="hadithCollectionsGrid"></div>
+      </div>
+
+      <!-- 12 Thematic Hadith Categories -->
+      <div class="hadith-section-block">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow" id="categoriesEyebrow">Study by Theme</span>
+            <h3 id="categoriesHeading">Hadith Categories</h3>
+          </div>
+        </div>
+        <div class="hadith-categories-grid" id="hadithCategoriesGrid"></div>
+      </div>
+
+      <!-- Favourite & Recently Viewed Filter + Results Grid -->
+      <div class="hadith-section-block">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow" id="hadithResultsEyebrow">Verified Collection</span>
+            <h3 id="hadithResultsHeading">Authentic Hadith Library <span class="count-pill" id="hadithCountPill"></span></h3>
+          </div>
+          <div class="filter-group filter-wrap-inline" id="hadithPersonalViewFilter">
+            <button type="button" class="chip active" data-hadith-view="all">All Verified Hadith</button>
+            <button type="button" class="chip" data-hadith-view="favorites">Saved Favourites (<span id="hadithFavCount">0</span>)</button>
+            <button type="button" class="chip" data-hadith-view="recent">Recently Viewed (<span id="hadithRecentCount">0</span>)</button>
+          </div>
+        </div>
+        <div id="hadithActiveFiltersBar" class="hadith-active-filters hidden"></div>
+        <div class="cards-grid" id="hadithCardsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Screen 2: Dedicated Seven Major Sahaba Narrators Screen -->
+    <section id="tab-hadith-narrators" class="tab-panel">
+      <div class="hadith-subnav-host" data-hadith-subnav="hadith-narrators"></div>
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow" id="screenNarratorsEyebrow">Al-Mukthirun (Foremost Narrators)</span>
+          <h2 id="screenNarratorsHeading">Seven Major Sahaba Narrators</h2>
+          <p id="screenNarratorsSubtitle">
+            Click <strong>Read Biography</strong> to open the Individual Sahabi Profile (early life, Prophetic relationship, teachings, narrated Hadith &amp; collection references) or <strong>View Hadith</strong> to filter their narrations.
+          </p>
+        </div>
+      </div>
+      <div class="hadith-accuracy-banner" id="screenNarratorsAccuracy" style="margin-bottom: 1.35rem;"></div>
+      <div class="narrators-grid" id="screenNarratorsGrid"></div>
+    </section>
+
+    <!-- Screen 5: Dedicated Hadith Categories Screen -->
+    <section id="tab-hadith-categories" class="tab-panel">
+      <div class="hadith-subnav-host" data-hadith-subnav="hadith-categories"></div>
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow" id="screenCatEyebrow">12 Essential Themes</span>
+          <h2 id="screenCatHeading">Hadith Categories</h2>
+          <p id="screenCatSubtitle">Select any topic category below to read authentic Hadith with Arabic, Urdu, English, and student-friendly wisdom.</p>
+        </div>
+      </div>
+      <div class="hadith-categories-grid" id="screenCategoriesGrid" style="margin-bottom: 1.75rem;"></div>
+      <div class="section-header">
+        <div>
+          <h3 id="screenCatResultsTitle">Hadith by Selected Category <span class="count-pill" id="screenCatCountPill"></span></h3>
+        </div>
+      </div>
+      <div class="cards-grid" id="screenCategoriesHadithGrid"></div>
+    </section>
+
+    <!-- Screen 6: Dedicated Hadith Collections Screen (Al-Kutub al-Sittah) -->
+    <section id="tab-hadith-collections" class="tab-panel">
+      <div class="hadith-subnav-host" data-hadith-subnav="hadith-collections"></div>
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow" id="screenColEyebrow">The Six Canonical Hadith Books</span>
+          <h2 id="screenColHeading">Major Hadith Collections (Al-Kutub al-Sittah)</h2>
+          <p id="screenColSubtitle">Choose a verified Hadith book below to explore its authentic narrations and exact reference numbers.</p>
+        </div>
+      </div>
+      <div class="collections-grid" id="screenCollectionsGrid" style="margin-bottom: 1.75rem;"></div>
+      <div class="section-header">
+        <div>
+          <h3 id="screenColResultsTitle">Hadith in Selected Collection <span class="count-pill" id="screenColCountPill"></span></h3>
+        </div>
+      </div>
+      <div class="cards-grid" id="screenCollectionsHadithGrid"></div>
+    </section>
+
+    <!-- Screen 7: Dedicated Bookmarked & Recently Viewed Hadith Screen -->
+    <section id="tab-hadith-bookmarks" class="tab-panel">
+      <div class="hadith-subnav-host" data-hadith-subnav="hadith-bookmarks"></div>
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow" id="screenBmEyebrow">Personal Hadith Study List</span>
+          <h2 id="screenBmHeading">Bookmarked Hadith &amp; Recent Reading</h2>
+          <p id="screenBmSubtitle">Your saved favourite Hadith and recently viewed narrations synced for quick study, listening, and review.</p>
+        </div>
+      </div>
+      <h3 style="margin-bottom: 0.95rem;" id="screenBmSavedTitle">&#9733; Saved Favourite Hadith <span class="count-pill" id="screenBmCountPill"></span></h3>
+      <div class="cards-grid" id="screenBookmarkedHadithGrid" style="margin-bottom: 2.2rem;"></div>
+      <h3 style="margin-bottom: 0.95rem;" id="screenBmRecentTitle">&#128338; Recently Viewed Hadith</h3>
+      <div class="cards-grid" id="screenRecentHadithGrid"></div>
+    </section>
+
+    <!-- Section: Sahabah -->
+    <section id="tab-sahaba" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Companions of the Prophet ﷺ</span>
+          <h2>The Noble Sahabah <span class="arabic-inline" lang="ar">رضي الله عنهم</span> <span class="count-pill" id="sahabaCountPill"></span></h2>
+          <p>
+            While over 100,000 companions met the Prophet ﷺ, this encyclopedia preserves in-depth biographies of key Companions across every sphere—each linked directly to their sons and descendants.
+          </p>
+        </div>
+      </div>
+      <div class="filter-group filter-wrap" id="sahabaCategoryFilter">
+        <button class="chip active" data-cat="all">All Sahabah</button>
+        <button class="chip" data-cat="Rightly Guided Caliphs">Rightly Guided Caliphs</button>
+        <button class="chip" data-cat="Ashara Mubashara">Ashara Mubashara (10 Promised Paradise)</button>
+        <button class="chip" data-cat="Ahl al-Bayt">Ahl al-Bayt &amp; Mothers of Believers</button>
+        <button class="chip" data-cat="Muhajirun">Muhajirun (Emigrants)</button>
+        <button class="chip" data-cat="Ansar">Ansar (Helpers of Madinah)</button>
+        <button class="chip" data-cat="Commanders">Military Commanders</button>
+        <button class="chip" data-cat="Scholars">Scholars, Scribes &amp; Narrators</button>
+        <button class="chip" data-cat="Sahabiyat">Female Companions (Sahabiyat)</button>
+      </div>
+      <div class="cards-grid" id="sahabaGrid"></div>
+    </section>
+
+    <!-- Section: Sons & Descendants -->
+    <section id="tab-sons" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">The Next Generation</span>
+          <h2>Sons &amp; Family Trees of the Sahabah <span class="count-pill" id="sonsCountPill"></span></h2>
+          <p>
+            Discover how the children of the Prophet ﷺ and his Companions served Islam as Hadith masters, jurists, peacemakers, martyrs, and governors.
+            Explore the interactive lineage chains below or open any biography.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Multi-Generation Lineage Showcase -->
+      <div class="lineage-chains-box card-surface" id="lineageChainsBox">
+        <div class="lineage-chains-header">
+          <div>
+            <span class="section-eyebrow">Interactive Father &rarr; Son &rarr; Grandson Chains</span>
+            <h3>Trace Major Families at a Glance</h3>
+          </div>
+          <span class="card-meta" style="margin-bottom:0;">Click any person in a family chain to open their story</span>
+        </div>
+        <div class="lineage-chains-grid" id="lineageChainsGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="filter-group filter-wrap" id="sonsFatherFilter" style="margin-top: 1.5rem;">
+        <button class="chip active" data-lineage="all">All Sons &amp; Descendants</button>
+        <button class="chip" data-lineage="Prophet">Prophet's ﷺ Children &amp; Grandsons</button>
+        <button class="chip" data-lineage="Khulafa">Sons of the 4 Caliphs</button>
+        <button class="chip" data-lineage="Ashara">Sons of Ashara &amp; Commanders</button>
+        <button class="chip" data-lineage="Scholars">Great Tabi'un Scholars</button>
+      </div>
+      <div class="cards-grid" id="sonsGrid"></div>
+    </section>
+
+    <!-- Section: Full Muslim History (Eras) -->
+    <section id="tab-eras" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">1,400+ Years of Civilization</span>
+          <h2>Full History of Muslim Civilization (570 CE – Present) <span class="count-pill" id="erasProgressPill"></span></h2>
+          <p>
+            Explore the complete historical arc across Caliphates, Sultanates, Scientific Golden Ages, and modern resilience.
+            Click any era in the ribbon or timeline to read its turning points, milestones, and legacy.
+          </p>
+        </div>
+      </div>
+
+      <!-- Visual 1,400-Year Era Ribbon -->
+      <div class="era-ribbon-wrapper card-surface">
+        <div class="era-ribbon-title">1,400-Year Timeline Overview &mdash; Click Any Era to Open</div>
+        <div class="era-ribbon" id="eraRibbon">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="timeline-list" id="erasTimeline" style="margin-top: 1.75rem;"></div>
+    </section>
+
+    <!-- Section: Battles & Wars (Ghazwat & Conquests) -->
+    <section id="tab-wars" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Ghazwat, Conquests &amp; Defining Battles</span>
+          <h2>Complete Islamic War History &amp; Waqiyat <span class="count-pill" id="warsCountPill"></span></h2>
+          <p>
+            Read the complete waqiya (story) of every major battle from Badr and Uhud to Yarmouk, Al-Qadisiyyah, Hattin, Ain Jalut, and Constantinople—including causes, commanders, forces, turning points, and lessons.
+          </p>
+        </div>
+      </div>
+      <div class="filter-group filter-wrap" id="warsPeriodFilter">
+        <button class="chip active" data-war-period="all">All 18 Battles &amp; Wars</button>
+        <button class="chip" data-war-period="Prophetic Ghazwat">Prophetic Ghazwat (2–9 AH)</button>
+        <button class="chip" data-war-period="Rashidun Conquests">Rashidun Conquests (11–34 AH)</button>
+        <button class="chip" data-war-period="Classical Islamic Battles">Classical Islamic Battles (61 AH – 1453 CE)</button>
+      </div>
+      <div class="cards-grid" id="warsGrid"></div>
+    </section>
+
+    <!-- Section: Your History & Saved -->
+    <section id="tab-bookmarks" class="tab-panel">
+      <div class="history-panel-card card-surface" id="recentHistoryPanel">
+        <div class="section-header history-section-header">
+          <div>
+            <span class="section-eyebrow">Recent Activity</span>
+            <h2>&#128338; Your History</h2>
+            <p>Here are your recent searches and opened topics:</p>
+          </div>
+          <button class="btn btn-sm btn-danger hidden" id="clearHistoryBtn">Clear All</button>
+        </div>
+        <div id="recentHistoryList" class="history-rows-list"></div>
+      </div>
+
+      <div class="section-header" style="margin-top: 2rem;">
+        <div>
+          <span class="section-eyebrow">Personal Reading List</span>
+          <h2>Saved Profiles &amp; Chapters</h2>
+          <p>Profiles, Seerah chapters, and historical eras you have saved for study and reflection.</p>
+        </div>
+      </div>
+      <div class="cards-grid" id="bookmarksGrid"></div>
+    </section>
+
+    <!-- Section: Interactive History Quiz (Node.js API & Offline Fallback) -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Test Your Understanding</span>
+          <h2>Islamic History Knowledge Quiz</h2>
+          <p>Challenge yourself with verified bilingual questions across Seerah, Ghazwat, Sahabah, and the 8 Historical Eras.</p>
+        </div>
+      </div>
+
+      <div class="quiz-controls-card">
+        <div class="filter-group filter-wrap" id="quizTopicFilter">
+          <button class="chip active" data-quiz-topic="all">All Topics</button>
+          <button class="chip" data-quiz-topic="seerah">Seerah (Prophet ﷺ)</button>
+          <button class="chip" data-quiz-topic="wars">Battles &amp; Wars</button>
+          <button class="chip" data-quiz-topic="sahaba">Sahabah &amp; Scholars</button>
+          <button class="chip" data-quiz-topic="eras">1,400-Year Eras</button>
+        </div>
+        <div class="quiz-action-bar">
+          <label class="quiz-count-label" for="quizCountSelect">
+            <span id="quizCountText">Questions:</span>
+            <select id="quizCountSelect" class="quiz-select">
+              <option value="5" selected>5</option>
+              <option value="8">8</option>
+              <option value="10">10</option>
+            </select>
+          </label>
+          <button class="btn btn-primary" id="startQuizBtn">Start New Quiz</button>
+        </div>
+      </div>
+
+      <div id="quizArena" class="quiz-arena"></div>
+      <div id="quizHistoryContainer" class="quiz-history-box"></div>
+    </section>
+  </main>
+
+  <!-- Profile / Chapter Detail Modal -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-progress-track" aria-hidden="true">
+        <div class="modal-progress-bar" id="modalProgressBar"></div>
+      </div>
+      <div class="modal-topbar">
+        <div class="modal-nav-left">
+          <button id="modalBackBtn" class="btn btn-sm btn-outline hidden">&#8592; Back to Search</button>
+          <span id="modalBreadcrumb" class="modal-breadcrumb"></span>
+        </div>
+        <div class="modal-nav-right">
+          <div class="lang-switcher lang-switcher-sm" role="group" aria-label="Modal language choice">
+            <button class="lang-btn active" data-lang-choice="en" title="Read in English">EN</button>
+            <button class="lang-btn" data-lang-choice="ur" title="اردو میں پڑھیں">اردو</button>
+          </div>
+          <div class="font-size-controls" role="group" aria-label="Reading text size">
+            <button class="font-btn" data-font="sm" title="Small reading text">A-</button>
+            <button class="font-btn active" data-font="md" title="Normal reading text">A</button>
+            <button class="font-btn" data-font="lg" title="Large reading text">A+</button>
+          </div>
+          <button id="modalReadBtn" class="btn btn-sm btn-outline" title="Mark as read">&#10003; Mark Read</button>
+          <button id="modalBookmarkBtn" class="btn btn-sm btn-outline" title="Save to bookmarks">&#9734; Save</button>
+          <button id="modalCloseBtn" class="modal-close-btn" aria-label="Close modal">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="modal-footer-nav hidden" id="modalFooterNav">
+        <button id="modalPrevItemBtn" class="btn btn-sm btn-outline">&larr; Previous</button>
+        <span id="modalFooterPosition" class="modal-footer-pos"></span>
+        <button id="modalNextItemBtn" class="btn btn-sm btn-primary">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Server Sync & Account Modal -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-dialog auth-modal-dialog">
+      <div class="modal-topbar">
+        <div class="modal-nav-left">
+          <span id="authModalBreadcrumb" class="modal-breadcrumb">Study Account &amp; Server Sync</span>
+        </div>
+        <div class="modal-nav-right">
+          <button id="authModalCloseBtn" class="modal-close-btn" aria-label="Close account modal">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" id="authModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Floating Back-to-Top & Toast Notification -->
+  <button id="backToTopBtn" class="back-to-top hidden" aria-label="Back to top" title="Back to top">&#8593;</button>
+  <div id="toastNotice" class="toast-notice hidden" role="status" aria-live="polite"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Sirah &amp; Tarikh Encyclopedia</strong> &mdash; Compiled from classical Islamic historiography
+        (Ibn Hisham, Al-Tabari, Ibn Sa'd, Ibn Kathir, Al-Dhahabi, Sahih al-Bukhari &amp; Sahih Muslim).
+      </p>
+      <p class="footer-note">
+        Tip: Use <strong>&larr; / &rarr;</strong> arrow keys inside any chapter or biography to flip seamlessly, or click any family tree node to trace lineages.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Data Scripts (loaded in order so file:// works cleanly without CORS issues) -->
+  <script src="js/data/seerah.js"></script>
+  <script src="js/data/sahaba.js"></script>
+  <script src="js/data/sons.js"></script>
+  <script src="js/data/eras.js"></script>
+  <script src="js/data/wars.js"></script>
+  <script src="js/data/hadith.js"></script>
+  <script src="js/data/visuals.js"></script>
+  <script src="js/data/urdu-core.js"></script>
+  <script src="js/data/urdu-sahaba.js"></script>
+  <script src="js/data/urdu-sons.js"></script>
+  <script src="js/data/urdu-wars.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

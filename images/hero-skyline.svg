@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" fill="none">
+  <defs>
+    <linearGradient id="skyFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF8ED" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#F6E5CA" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#EAD0AA" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="duneBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DFC197"/>
+      <stop offset="100%" stop-color="#C89E68"/>
+    </linearGradient>
+    <linearGradient id="duneMid" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9A6830"/>
+      <stop offset="50%" stop-color="#B87920"/>
+      <stop offset="100%" stop-color="#7D5021"/>
+    </linearGradient>
+    <linearGradient id="duneFront" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5B3619"/>
+      <stop offset="50%" stop-color="#744722"/>
+      <stop offset="100%" stop-color="#4A2C19"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="420" fill="url(#skyFade)"/>
+
+  <!-- Atmospheric Distant Mosque Silhouettes (Soft Sand Gold) -->
+  <g fill="#D8B685" opacity="0.42">
+    <!-- Left Grand Mosque & Minaret -->
+    <rect x="115" y="135" width="12" height="190"/>
+    <path d="M113 135 Q121 108 129 135 Z"/>
+    <rect x="172" y="95" width="14" height="230"/>
+    <path d="M170 95 Q179 62 188 95 Z"/>
+    <path d="M140 245 Q195 160 250 245 Z"/>
+    <rect x="132" y="245" width="130" height="80"/>
+    <rect x="285" y="155" width="11" height="170"/>
+    <path d="M283 155 Q290.5 128 298 155 Z"/>
+    <path d="M250 260 Q290 212 330 260 Z"/>
+
+    <!-- Right Grand Skyline -->
+    <rect x="1125" y="120" width="14" height="205"/>
+    <path d="M1123 120 Q1132 88 1141 120 Z"/>
+    <path d="M1155 245 Q1215 165 1275 245 Z"/>
+    <rect x="1145" y="245" width="140" height="80"/>
+    <rect x="1310" y="140" width="11" height="185"/>
+    <path d="M1308 140 Q1315.5 112 1323 140 Z"/>
+  </g>
+
+  <!-- Sweeping Desert Dunes & Cityscape Silhouettes (Foreground Warm Espresso/Bronze) -->
+  <path d="M0 325 Q260 265 540 335 T1120 315 Q1300 280 1440 318 L1440 420 L0 420 Z" fill="url(#duneBack)" opacity="0.55"/>
+
+  <g fill="#6B4221" opacity="0.72">
+    <!-- Left Village Domes & Palms -->
+    <rect x="44" y="305" width="6" height="65"/>
+    <path d="M42 305 Q47 290 52 305 Z"/>
+    <path d="M62 335 Q86 298 110 335 Z"/>
+    <rect x="58" y="335" width="56" height="45"/>
+    <path d="M135 342 Q155 312 175 342 Z"/>
+    <rect x="195" y="295" width="7" height="75"/>
+    <path d="M193 295 Q198.5 278 204 295 Z"/>
+    <path d="M212 340 Q242 296 272 340 Z"/>
+
+    <!-- Right Citadel & Minarets -->
+    <path d="M1170 340 Q1202 294 1234 340 Z"/>
+    <rect x="1250" y="290" width="8" height="80"/>
+    <path d="M1248 290 Q1254 272 1260 290 Z"/>
+    <path d="M1275 335 Q1312 288 1349 335 Z"/>
+    <rect x="1365" y="302" width="7" height="68"/>
+    <path d="M1363 302 Q1368.5 286 1374 302 Z"/>
+  </g>
+
+  <!-- Rolling Golden Dune Curve -->
+  <path d="M0 365 Q340 315 690 368 T1440 342 L1440 420 L0 420 Z" fill="url(#duneMid)" opacity="0.78"/>
+  <path d="M0 388 Q410 352 840 390 T1440 374 L1440 420 L0 420 Z" fill="url(#duneFront)"/>
+  <path d="M0 364 Q340 314 690 367 T1440 341" stroke="#E5B45C" stroke-width="1.6" opacity="0.65"/>
+</svg>

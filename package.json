@@ -1,0 +1,24 @@
+{
+  "name": "sirah-tarikh-fullstack",
+  "version": "2.0.0",
+  "description": "Full-stack Node.js bilingual (English & Urdu) Islamic History Encyclopedia with REST API, session auth, synced study progress, personal notes, and dynamic history quiz.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/server.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "islamic-history",
+    "seerah",
+    "tarikh",
+    "urdu",
+    "english",
+    "nodejs",
+    "fullstack"
+  ],
+  "license": "MIT"
+}
