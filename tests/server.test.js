@@ -233,4 +233,43 @@ test("Full-stack Node.js server API, Auth, Study Sync, Notes, Search & Quiz", as
     assert.equal(bsQuery.json.ok, true);
     assert.equal(bsQuery.text.includes("book-search-index.json"), false);
   });
+
+  await t.test("PDF_BASE_URL rewrites volume URLs and works with manifest fallback without local PDFs", () => {
+    const { BooksService } = require("../src/services/booksService");
+    const { createConfig } = require("../src/config");
+
+    const prev = process.env.PDF_BASE_URL;
+    process.env.PDF_BASE_URL = "https://cdn.example.com/books/";
+    try {
+      const cfg = createConfig();
+      assert.equal(cfg.pdfBaseUrl, "https://cdn.example.com/books");
+
+      // Simulate Vercel directory containing js/data/books.js and public/books/manifest.json without PDF binaries
+      const simDir = fs.mkdtempSync(path.join(os.tmpdir(), "vercel-books-sim-"));
+      try {
+        fs.mkdirSync(path.join(simDir, "js", "data"), { recursive: true });
+        fs.mkdirSync(path.join(simDir, "public", "books", "tarikh-ibn-kaseer"), { recursive: true });
+        fs.mkdirSync(path.join(simDir, "public", "books", "usad-ul-ghabah"), { recursive: true });
+        fs.copyFileSync(path.join(process.cwd(), "js", "data", "books.js"), path.join(simDir, "js", "data", "books.js"));
+        fs.copyFileSync(path.join(process.cwd(), "public", "books", "manifest.json"), path.join(simDir, "public", "books", "manifest.json"));
+
+        const svc = new BooksService(simDir, { pdfBaseUrl: cfg.pdfBaseUrl });
+        const list = svc.listBooks();
+        const tarikh = list.find((b) => b.id === "tarikh-ibn-kaseer");
+        const usad = list.find((b) => b.id === "usad-ul-ghabah");
+        assert.equal(tarikh.availableCount, 16);
+        assert.equal(
+          tarikh.volumes[0].fileUrl,
+          "https://cdn.example.com/books/tarikh-ibn-kaseer/Tarikh%20Ibn%20e%20Kaseer%201.pdf"
+        );
+        assert.equal(usad.availableCount, 1);
+        assert.ok(usad.volumes[0].fileUrl.startsWith("https://cdn.example.com/books/usad-ul-ghabah/"));
+      } finally {
+        fs.rmSync(simDir, { recursive: true, force: true });
+      }
+    } finally {
+      if (prev === undefined) delete process.env.PDF_BASE_URL;
+      else process.env.PDF_BASE_URL = prev;
+    }
+  });
 });

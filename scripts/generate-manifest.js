@@ -132,6 +132,19 @@ function generateManifest() {
     entries.push(...bookVolumes);
   }
 
+  const forceOverwrite = process.argv.includes("--force");
+  if (entries.length === 0 && !forceOverwrite && fs.existsSync(MANIFEST_PATH)) {
+    try {
+      const existing = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+      if (existing && (existing.totalFiles > 0 || (Array.isArray(existing.volumes) && existing.volumes.length > 0))) {
+        console.log(
+          `No PDFs found in public/books/; preserving existing committed manifest.json (${existing.totalFiles || existing.volumes.length} entries).`
+        );
+        return existing;
+      }
+    } catch (_ignore) {}
+  }
+
   const manifest = {
     generatedAt: new Date().toISOString(),
     baseUrl: "/books/",
@@ -151,9 +164,11 @@ function generateManifest() {
 
 if (require.main === module) {
   const manifest = generateManifest();
-  console.log(`Generated ${path.relative(ROOT_DIR, MANIFEST_PATH)} (${manifest.volumes.length} volume entries).`);
-  for (const [slug, vols] of Object.entries(manifest.books)) {
-    console.log(`  - ${slug}: ${vols.length} volume(s)`);
+  if (manifest && manifest.books) {
+    console.log(`Manifest active (${manifest.totalFiles || (manifest.volumes || []).length} volume entries):`);
+    for (const [slug, vols] of Object.entries(manifest.books)) {
+      console.log(`  - ${slug}: ${vols.length} volume(s)`);
+    }
   }
 }
 

@@ -44,6 +44,8 @@ function createConfig(overrides = {}) {
   const defaultDataDir = isVercel ? path.join(os.tmpdir(), "sirah-tarikh-data") : path.join(ROOT_DIR, "data");
   const dataDir = overrides.dataDir || process.env.DATA_DIR || defaultDataDir;
   const dbPath = overrides.dbPath || process.env.DB_PATH || path.join(dataDir, "store.json");
+  const rawPdfBase = overrides.pdfBaseUrl !== undefined ? overrides.pdfBaseUrl : process.env.PDF_BASE_URL;
+  const pdfBaseUrl = String(rawPdfBase || "/books").trim().replace(/\/+$/, "") || "/books";
 
   return {
     rootDir: ROOT_DIR,
@@ -52,6 +54,7 @@ function createConfig(overrides = {}) {
     port: Number(overrides.port !== undefined ? overrides.port : process.env.PORT || 3000),
     dataDir,
     dbPath,
+    pdfBaseUrl,
     sessionCookieName: "st_session",
     guestCookieName: "st_guest",
     sessionSecret:

@@ -103,7 +103,7 @@ function createApiRouter({ config, store, auth, catalog, books, searchIndex }) {
       // 3B. Islamic History Books PDF Library & Live Volume Verification
       if (books && method === "GET" && pathname === "/api/books") {
         const list = books.listBooks();
-        return sendJson(res, 200, { ok: true, books: list });
+        return sendJson(res, 200, { ok: true, pdfBaseUrl: books.pdfBaseUrl, books: list });
       }
 
       if (books && method === "GET" && pathname === "/api/books/search") {

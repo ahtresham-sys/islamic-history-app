@@ -124,7 +124,7 @@ function createAppContext(overrides = {}) {
   const store = new JsonStore(config.dbPath);
   const auth = new AuthService(store, config);
   const catalog = new CatalogService(config.rootDir, config.sessionSecret);
-  const books = new BooksService(config.rootDir);
+  const books = new BooksService(config.rootDir, { pdfBaseUrl: config.pdfBaseUrl });
   const searchIndex = new SearchIndexService(config.rootDir, books);
   const handleApi = createApiRouter({ config, store, auth, catalog, books, searchIndex });
 

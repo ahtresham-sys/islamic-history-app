@@ -64,9 +64,14 @@ function isValidPdfFile(filePath) {
 }
 
 class BooksService {
-  constructor(rootDir) {
+  constructor(rootDir, options = {}) {
     this.rootDir = rootDir;
+    this.pdfBaseUrl = String(options.pdfBaseUrl || "/books").trim().replace(/\/+$/, "") || "/books";
     this.booksMeta = this._loadBooksMeta();
+  }
+
+  buildPdfUrl(bookId, fileName) {
+    return `${this.pdfBaseUrl}/${encodeURIComponent(bookId)}/${encodeURIComponent(fileName)}`;
   }
 
   _loadBooksMeta() {
@@ -101,7 +106,7 @@ class BooksService {
         discovered.push({
           fileName: entry.name,
           absPath,
-          fileUrl: `/books/${encodeURIComponent(meta.id)}/${encodeURIComponent(entry.name)}`,
+          fileUrl: this.buildPdfUrl(meta.id, entry.name),
           parsedVolume: volNum,
           validPdf: check.valid,
           sizeBytes: check.sizeBytes,
@@ -111,7 +116,7 @@ class BooksService {
       }
     }
 
-    // Serverless fallback (e.g. Vercel Lambda where raw PDFs are on static CDN, not inside Lambda filesystem)
+    // Serverless fallback (e.g. Vercel Lambda where raw PDFs are on external CDN/storage, not inside Lambda filesystem)
     if (discovered.length === 0) {
       const manifestPath = path.join(this.rootDir, "public", "books", "manifest.json");
       if (fs.existsSync(manifestPath)) {
@@ -122,7 +127,7 @@ class BooksService {
             discovered.push({
               fileName: e.fileName,
               absPath: null,
-              fileUrl: e.url || `/books/${encodeURIComponent(meta.id)}/${encodeURIComponent(e.fileName)}`,
+              fileUrl: this.buildPdfUrl(meta.id, e.fileName),
               parsedVolume: e.volumeNumber,
               validPdf: true,
               sizeBytes: e.sizeBytes || 0,

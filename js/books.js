@@ -201,13 +201,36 @@
     });
   }
 
+  function isExternalUrl(url) {
+    return /^https?:\/\//i.test(String(url || ""));
+  }
+
+  function buildDownloadUrl(fileUrl) {
+    if (!fileUrl) return "#";
+    return isExternalUrl(fileUrl) ? fileUrl : `${fileUrl}?download=1`;
+  }
+
   async function loadCatalog(forceRefresh = false) {
     if (state.loading && !forceRefresh) return;
     if (state.loaded && !forceRefresh) return;
     state.loading = true;
     try {
       if (window.location.protocol !== "file:") {
-        // Primary: read generated manifest.json (works on local dev server, static host, and Vercel)
+        // Primary: backend API respects PDF_BASE_URL (Vercel external R2/Supabase or local /books)
+        try {
+          const res = await fetch("/api/books", { credentials: "same-origin", cache: "no-cache" });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.books)) {
+              state.books = data.books;
+              state.loaded = true;
+              state.loading = false;
+              return;
+            }
+          }
+        } catch (_ignore) {}
+
+        // Secondary: static manifest.json fallback (e.g. pure static preview)
         try {
           const mRes = await fetch("/books/manifest.json", { credentials: "same-origin", cache: "no-cache" });
           if (mRes.ok) {
@@ -220,18 +243,6 @@
             }
           }
         } catch (_ignore) {}
-
-        // Secondary: live Node.js API scan fallback
-        const res = await fetch("/api/books", { credentials: "same-origin" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && Array.isArray(data.books)) {
-            state.books = data.books;
-            state.loaded = true;
-            state.loading = false;
-            return;
-          }
-        }
       }
     } catch (_err) {
       // Fallback below
@@ -601,7 +612,7 @@
                 </button>
                 ${
                   firstAvailable
-                    ? `<a class="btn btn-outline" href="${escapeHtml(firstAvailable.fileUrl)}?download=1" download="${escapeHtml(firstAvailable.fileName || "book.pdf")}">
+                    ? `<a class="btn btn-outline" href="${escapeHtml(buildDownloadUrl(firstAvailable.fileUrl))}" download="${escapeHtml(firstAvailable.fileName || "book.pdf")}" ${isExternalUrl(firstAvailable.fileUrl) ? 'target="_blank" rel="noopener"' : ""}>
                         &#8681; ${escapeHtml(ui.downloadBtn)} (${escapeHtml(isUr ? firstAvailable.titleUr : firstAvailable.titleEn)})
                       </a>`
                     : `<button type="button" class="btn btn-outline" disabled title="${escapeHtml(book.folderPath)}">
@@ -732,7 +743,7 @@
               </button>
               ${
                 vol.available
-                  ? `<a class="btn btn-sm btn-outline" href="${escapeHtml(vol.fileUrl)}?download=1" download="${escapeHtml(vol.fileName || "volume.pdf")}">&#8681;</a>`
+                  ? `<a class="btn btn-sm btn-outline" href="${escapeHtml(buildDownloadUrl(vol.fileUrl))}" download="${escapeHtml(vol.fileName || "volume.pdf")}" ${isExternalUrl(vol.fileUrl) ? 'target="_blank" rel="noopener"' : ""}>&#8681;</a>`
                   : ""
               }
             </div>
@@ -1170,8 +1181,14 @@
 
     const dl = byId("readerDownloadLink");
     if (dl) {
-      dl.href = `${vol.fileUrl}?download=1`;
+      dl.href = buildDownloadUrl(vol.fileUrl);
       dl.setAttribute("download", vol.fileName || "book.pdf");
+      if (isExternalUrl(vol.fileUrl)) {
+        dl.setAttribute("target", "_blank");
+        dl.setAttribute("rel", "noopener");
+      } else {
+        dl.removeAttribute("target");
+      }
     }
 
     const volSelect = byId("readerVolumeSelect");
@@ -1199,6 +1216,7 @@
       if (!pdfDoc) {
         const loadingTask = pdfjsLib.getDocument({
           url: vol.fileUrl,
+          withCredentials: false,
           rangeChunkSize: 65536,
           disableAutoFetch: true,
           disableStream: false
@@ -1223,11 +1241,18 @@
         return;
       }
 
+      const corsNote = isExternalUrl(vol.fileUrl)
+        ? isUr
+          ? "بیرونی سٹوریج (R2 / Supabase) پر CORS (Access-Control-Allow-Origin اور Range) چیک کریں۔"
+          : "If using external storage (R2 / Supabase), verify bucket CORS allows GET, HEAD, Range from this origin."
+        : "";
+
       setReaderStateMessage(
         "error",
         `<p><strong>${escapeHtml(isUr ? "پی ڈی ایف فائل لوڈ نہیں ہو سکی" : "Failed to load PDF volume.")}</strong></p>
          <p>${escapeHtml(isUr ? "آزمایا گیا راستہ:" : "Tried path:")} <code>${escapeHtml(vol.fileUrl)}</code></p>
          <p class="card-meta">${escapeHtml(err?.message || "Verify that the PDF file exists and is valid.")}</p>
+         ${corsNote ? `<p class="card-meta">${escapeHtml(corsNote)}</p>` : ""}
          <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; margin-top:0.75rem;">
            <button type="button" class="btn btn-sm btn-outline" data-retry-reader="1">${escapeHtml(isUr ? "دوبارہ کوشش کریں" : "Retry")}</button>
            <a class="btn btn-sm btn-primary" href="${escapeHtml(vol.fileUrl)}" target="_blank" rel="noopener">${escapeHtml(isUr ? "براہ راست کھولیں" : "Open Direct PDF")}</a>
