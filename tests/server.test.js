@@ -202,4 +202,35 @@ test("Full-stack Node.js server API, Auth, Study Sync, Notes, Search & Quiz", as
       else process.env.VERCEL = prevVercel;
     }
   });
+
+  await t.test("Islamic History Books API reports real folder availability without fake PDFs", async () => {
+    const res = await request("/api/books");
+    assert.equal(res.status, 200);
+    assert.equal(res.json.ok, true);
+    assert.equal(res.json.books.length, 2);
+
+    const tarikh = res.json.books.find((b) => b.id === "tarikh-ibn-kaseer");
+    const usad = res.json.books.find((b) => b.id === "usad-ul-ghabah");
+    assert.ok(tarikh);
+    assert.ok(usad);
+    assert.equal(tarikh.availableCount, 16);
+    assert.equal(tarikh.volumes.length, 16);
+    assert.equal(usad.availableCount, 1);
+    assert.equal(usad.volumes.length, 1);
+
+    const search = await request("/api/books/search?q=Tarikh&lang=en");
+    assert.equal(search.status, 200);
+    assert.ok(search.json.count >= 1);
+
+    const bsStatus = await request("/api/book-search/status");
+    assert.equal(bsStatus.status, 200);
+    assert.equal(bsStatus.json.ok, true);
+    assert.equal(bsStatus.text.includes("book-search-index.json"), false);
+    assert.equal(bsStatus.text.includes("public\\books"), false);
+
+    const bsQuery = await request("/api/book-search?q=" + encodeURIComponent("Battle of Badr"));
+    assert.equal(bsQuery.status, 200);
+    assert.equal(bsQuery.json.ok, true);
+    assert.equal(bsQuery.text.includes("book-search-index.json"), false);
+  });
 });

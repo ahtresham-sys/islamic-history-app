@@ -4,9 +4,15 @@
   "description": "Full-stack Node.js bilingual (English & Urdu) Islamic History Encyclopedia with REST API, session auth, synced study progress, personal notes, and dynamic history quiz.",
   "main": "server.js",
   "scripts": {
+    "manifest": "node scripts/generate-manifest.js",
+    "prestart": "node scripts/generate-manifest.js",
     "start": "node server.js",
+    "predev": "node scripts/generate-manifest.js",
     "dev": "node --watch server.js",
-    "test": "node --test tests/server.test.js"
+    "prebuild": "node scripts/generate-manifest.js",
+    "build": "node scripts/generate-manifest.js",
+    "test": "node --test tests/server.test.js",
+    "index:books": "node scripts/build-book-index.js"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -20,5 +26,8 @@
     "nodejs",
     "fullstack"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "tesseract.js": "^7.0.0"
+  }
 }

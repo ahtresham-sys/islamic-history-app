@@ -5,7 +5,7 @@ const { sendJson, sendError, parseCookies, serializeCookie, parseJsonBody } = re
 /**
  * Create REST API request handler for /api/* routes.
  */
-function createApiRouter({ config, store, auth, catalog }) {
+function createApiRouter({ config, store, auth, catalog, books, searchIndex }) {
   function resolveSession(req) {
     const cookies = parseCookies(req);
     const sessionToken = cookies[config.sessionCookieName];
@@ -98,6 +98,46 @@ function createApiRouter({ config, store, auth, catalog }) {
           ok: true,
           trending: store.getTrendingSearches(8)
         });
+      }
+
+      // 3B. Islamic History Books PDF Library & Live Volume Verification
+      if (books && method === "GET" && pathname === "/api/books") {
+        const list = books.listBooks();
+        return sendJson(res, 200, { ok: true, books: list });
+      }
+
+      if (books && method === "GET" && pathname === "/api/books/search") {
+        const q = parsedUrl.searchParams.get("q") || "";
+        const results = books.searchBooks(q, lang);
+        return sendJson(res, 200, { ok: true, query: q, count: results.length, results });
+      }
+
+      if (searchIndex && method === "GET" && pathname === "/api/book-search/status") {
+        return sendJson(res, 200, { ok: true, stats: searchIndex.getPublicStats() });
+      }
+
+      if (searchIndex && method === "POST" && pathname === "/api/book-search/reload") {
+        const stats = searchIndex.reload();
+        return sendJson(res, 200, { ok: true, stats });
+      }
+
+      if (searchIndex && method === "GET" && pathname === "/api/book-search") {
+        const q = parsedUrl.searchParams.get("q") || "";
+        const bookId = parsedUrl.searchParams.get("bookId") || "all";
+        const volume = parsedUrl.searchParams.get("volume") ? Number(parsedUrl.searchParams.get("volume")) : null;
+        const limit = parsedUrl.searchParams.get("limit") || "30";
+        if (q.trim().length >= 2) {
+          await store.recordSearchTerm(q);
+        }
+        const searchPayload = searchIndex.search(q, { bookId, volumeNumber: volume, limit });
+        return sendJson(res, 200, { ok: true, ...searchPayload });
+      }
+
+      if (books && method === "GET" && pathname.startsWith("/api/books/")) {
+        const bookId = decodeURIComponent(pathname.replace("/api/books/", "")).replace(/\/$/, "");
+        const book = books.getBook(bookId);
+        if (!book) return sendError(res, 404, "Requested book was not found.");
+        return sendJson(res, 200, { ok: true, book });
       }
 
       // 4. Authentication Routes

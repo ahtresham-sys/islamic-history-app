@@ -9,6 +9,7 @@
         "includeFiles": [
           "js/data/**",
           "src/**",
+          "public/books/manifest.json",
           "server.js"
         ]
       }
@@ -28,12 +29,20 @@
     {
       "src": "images/**",
       "use": "@vercel/static"
+    },
+    {
+      "src": "public/books/**",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
     {
       "src": "/api/(.*)",
       "dest": "/api/index.js"
+    },
+    {
+      "src": "/books/(.*)",
+      "dest": "/public/books/$1"
     },
     {
       "src": "/favicon.ico",

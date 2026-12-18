@@ -93,10 +93,18 @@ class JsonStore {
       this.data.workspaces[ownerKey] = {
         bookmarks: [],
         readItems: [],
+        bookProgress: { lastBookId: null, lastVolumeNumber: null, lastPage: 1, volumes: {} },
         lang: "en",
         theme: "light",
         fontSize: "md",
         updatedAt: new Date().toISOString()
+      };
+    } else if (!this.data.workspaces[ownerKey].bookProgress) {
+      this.data.workspaces[ownerKey].bookProgress = {
+        lastBookId: null,
+        lastVolumeNumber: null,
+        lastPage: 1,
+        volumes: {}
       };
     }
     return this.data.workspaces[ownerKey];
@@ -109,6 +117,28 @@ class JsonStore {
     }
     if (Array.isArray(patch.readItems)) {
       ws.readItems = Array.from(new Set(patch.readItems.map(String))).slice(0, 500);
+    }
+    if (patch.bookProgress && typeof patch.bookProgress === "object") {
+      const bp = patch.bookProgress;
+      const current = ws.bookProgress || { lastBookId: null, lastVolumeNumber: null, lastPage: 1, volumes: {} };
+      const mergedVolumes = { ...(current.volumes || {}) };
+      if (bp.volumes && typeof bp.volumes === "object") {
+        for (const [volKey, rec] of Object.entries(bp.volumes)) {
+          if (!rec || typeof rec !== "object") continue;
+          const cleanKey = String(volKey).slice(0, 80);
+          mergedVolumes[cleanKey] = {
+            page: Math.max(1, Number(rec.page) || 1),
+            numPages: Math.max(0, Number(rec.numPages) || 0),
+            updatedAt: String(rec.updatedAt || new Date().toISOString()).slice(0, 40)
+          };
+        }
+      }
+      ws.bookProgress = {
+        lastBookId: bp.lastBookId ? String(bp.lastBookId).slice(0, 60) : current.lastBookId,
+        lastVolumeNumber: bp.lastVolumeNumber ? Number(bp.lastVolumeNumber) : current.lastVolumeNumber,
+        lastPage: bp.lastPage ? Math.max(1, Number(bp.lastPage)) : current.lastPage,
+        volumes: mergedVolumes
+      };
     }
     if (patch.lang === "en" || patch.lang === "ur") {
       ws.lang = patch.lang;

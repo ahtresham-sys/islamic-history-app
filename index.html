@@ -136,6 +136,16 @@
           <span>Bookmarked Hadith</span>
           <span class="badge-count" id="hadithDrawerFavBadge">0</span>
         </button>
+        <button class="nav-tab" data-tab="books">
+          <em class="nav-tab-icon" aria-hidden="true">&#128213;</em>
+          <span>Islamic History Books (اسلامی تاریخی کتب)</span>
+          <span class="tab-match-badge hidden" data-tab-badge="books"></span>
+        </button>
+        <button class="nav-tab" data-tab="book-notes">
+          <em class="nav-tab-icon" aria-hidden="true">&#128221;</em>
+          <span>My Notes (میرے نوٹس)</span>
+          <span class="badge-count" id="bookNotesDrawerBadge">0</span>
+        </button>
         <button class="nav-tab" data-tab="wars">
           <em class="nav-tab-icon" aria-hidden="true">&#9876;</em>
           <span>Battles &amp; Wars (Ghazwat)</span>
@@ -247,6 +257,7 @@
         <button class="btn btn-outline" data-jump-tab="wars">Battles &amp; Wars History</button>
         <button class="btn btn-outline" data-jump-tab="hadith">&#128220; Hadith Library</button>
         <button class="btn btn-outline" data-jump-tab="hadith-narrators">&#128101; 7 Sahaba Narrators</button>
+        <button class="btn btn-outline" data-jump-tab="books">&#128213; Islamic History Books</button>
         <button class="btn btn-outline" data-jump-tab="eras">1,400-Year Timeline</button>
         <button class="btn btn-outline" id="randomGemBtn">&#10024; Surprise Me with a Story</button>
       </div>
@@ -266,6 +277,42 @@
         <div id="searchQuickTabs" class="search-quick-tabs"></div>
       </div>
       <button class="btn btn-sm btn-outline" id="resetFiltersBtn">Clear Search</button>
+    </div>
+
+    <!-- Global Islamic History Books Search Engine Panel -->
+    <div id="globalBookSearchPanel" class="book-search-engine-panel card-surface hidden">
+      <div class="book-search-panel-top">
+        <div>
+          <span class="section-eyebrow" id="globalBookSearchEyebrow">Islamic History Books Search Engine</span>
+          <h3 id="globalBookSearchHeading" style="margin:0.15rem 0 0;">Real Passages from Tarikh Ibn-e-Kaseer &amp; Usad-ul-Ghabah</h3>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+          <span class="count-pill" id="globalBookIndexStatus">Checking index...</span>
+          <span class="count-pill" id="globalBookSearchCount"></span>
+        </div>
+      </div>
+
+      <div class="book-search-controls-row">
+        <div class="filter-group filter-wrap" id="globalBookFilterGroup">
+          <button type="button" class="chip active" data-global-book-filter="all">All Books</button>
+          <button type="button" class="chip" data-global-book-filter="tarikh-ibn-kaseer">Tarikh Ibn-e-Kaseer (16 Vols)</button>
+          <button type="button" class="chip" data-global-book-filter="usad-ul-ghabah">Usad-ul-Ghabah (Urdu)</button>
+        </div>
+        <div class="book-search-suggestions" id="globalBookSuggestions">
+          <span class="card-meta" style="margin:0;">Try:</span>
+          <button type="button" class="topic-pill" data-suggest-book-search="غزوہ بدر">غزوہ بدر</button>
+          <button type="button" class="topic-pill" data-suggest-book-search="حضرت عمر">حضرت عمر</button>
+          <button type="button" class="topic-pill" data-suggest-book-search="حضرت خالد بن ولید">حضرت خالد بن ولید</button>
+          <button type="button" class="topic-pill" data-suggest-book-search="Battle of Badr">Battle of Badr</button>
+          <button type="button" class="topic-pill" data-suggest-book-search="Hazrat Umar">Hazrat Umar</button>
+        </div>
+      </div>
+
+      <div id="globalBookSearchLoading" class="book-search-loading hidden">
+        <div class="spinner" style="width:20px; height:20px; border-width:2px;"></div>
+        <span>Searching indexed book pages...</span>
+      </div>
+      <div id="globalBookSearchList" class="books-search-results"></div>
     </div>
 
     <!-- Section: Overview & Guided Path -->
@@ -389,6 +436,12 @@
             <h3 id="homeCardBookmarks">Bookmarked Hadith</h3>
             <p id="homeCardBookmarksDesc">Your saved favourite Hadith and recently viewed narrations ready for quick revision and audio playback.</p>
             <span class="spotlight-cta">Open Bookmarked Hadith &rarr;</span>
+          </article>
+          <article class="spotlight-card spotlight-emerald" tabindex="0" role="button" data-jump-tab="books">
+            <div class="spotlight-tag">PDF Library</div>
+            <h3 id="homeCardBooks">Islamic History Books</h3>
+            <p id="homeCardBooksDesc">Tarikh Ibn-e-Kaseer (16 Vols) &amp; Usad-ul-Ghabah (Urdu) — Volume Picker, PDF Reader &amp; Progress.</p>
+            <span class="spotlight-cta">Open Books Library &rarr;</span>
           </article>
         </div>
       </div>
@@ -758,6 +811,121 @@
       <div class="cards-grid" id="warsGrid"></div>
     </section>
 
+    <!-- Section: Islamic History Books (PDF Library & Reader) -->
+    <section id="tab-books" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow" id="booksEyebrow">Classical Islamic Historiography (PDF Library)</span>
+          <h2 id="booksPageHeading">Islamic History Books <span class="arabic-inline" lang="ar">(اسلامی تاریخی کتب)</span></h2>
+          <p id="booksPageSubtitle">
+            Read classical multi-volume Urdu Islamic history works from original verified PDF volumes with page-by-page navigation, zoom, download, and reading progress tracking.
+          </p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <button type="button" class="btn btn-sm btn-outline" data-jump-tab="book-notes" id="booksMyNotesBtn">&#128221; My Notes</button>
+          <button type="button" class="btn btn-sm btn-outline" id="booksRefreshBtn">&#8635; Refresh Verified PDFs</button>
+        </div>
+      </div>
+
+      <!-- Continue Reading Banner (shown when reading progress exists) -->
+      <div id="booksContinueBanner" class="books-continue-banner hidden"></div>
+
+      <!-- Book Search Bar -->
+      <div class="books-search-bar card-surface">
+        <div class="hadith-search-controls">
+          <div class="search-input-wrap" style="flex:1;">
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input
+              type="search"
+              id="booksSearchInput"
+              autocomplete="off"
+              placeholder="Search book title, Arabic/Urdu name, author, or volume number (e.g. Tarikh, Volume 3, تاریخ)..."
+              aria-label="Search Islamic history books and volumes"
+            />
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" id="booksSearchBtn">Search</button>
+          <button type="button" class="btn btn-sm btn-outline hidden" id="booksClearSearchBtn">Clear</button>
+        </div>
+        <div class="book-search-controls-row" style="margin-top:0.75rem;">
+          <div class="filter-group filter-wrap" id="booksFilterGroup">
+            <button type="button" class="chip active" data-books-tab-filter="all">All Books</button>
+            <button type="button" class="chip" data-books-tab-filter="tarikh-ibn-kaseer">Tarikh Ibn-e-Kaseer</button>
+            <button type="button" class="chip" data-books-tab-filter="usad-ul-ghabah">Usad-ul-Ghabah</button>
+          </div>
+          <div class="book-search-suggestions">
+            <button type="button" class="topic-pill" data-suggest-book-search="غزوہ بدر">غزوہ بدر</button>
+            <button type="button" class="topic-pill" data-suggest-book-search="حضرت عمر">حضرت عمر</button>
+            <button type="button" class="topic-pill" data-suggest-book-search="حضرت خالد بن ولید">حضرت خالد بن ولید</button>
+            <button type="button" class="topic-pill" data-suggest-book-search="Battle of Badr">Battle of Badr</button>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-top:0.65rem;">
+          <span class="card-meta" id="booksIndexStatus" style="margin:0;"></span>
+          <span class="count-pill hidden" id="booksSearchCount"></span>
+        </div>
+        <div id="booksSearchLoading" class="book-search-loading hidden">
+          <div class="spinner" style="width:18px; height:18px; border-width:2px;"></div>
+          <span>Searching indexed PDF passages...</span>
+        </div>
+        <div id="booksSearchResults" class="books-search-results hidden"></div>
+      </div>
+
+      <!-- Library Overview Cards (Tarikh Ibn-e-Kaseer & Usad-ul-Ghabah) -->
+      <div id="booksLibraryView">
+        <div class="books-grid" id="booksCardsGrid"></div>
+      </div>
+
+      <!-- Volume Selection View (when a book is clicked) -->
+      <div id="bookVolumesView" class="hidden">
+        <div class="book-volumes-topbar">
+          <button type="button" class="btn btn-sm btn-outline" id="booksBackToLibraryBtn">&larr; Back to All Books</button>
+          <span class="count-pill" id="bookVolumesStatusPill"></span>
+        </div>
+        <div id="selectedBookSummaryCard" class="book-detail-banner card-surface"></div>
+        <div id="bookVolumesMissingBanner" class="hadith-accuracy-banner hidden" style="margin-bottom: 1.25rem;"></div>
+        <div class="volumes-grid" id="bookVolumesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Section: My Book Notes -->
+    <section id="tab-book-notes" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow" id="myNotesEyebrow">Personal Book Study Vault</span>
+          <h2 id="myNotesHeading">My Notes <span class="arabic-inline" lang="ar">(میرے نوٹس)</span> <span class="count-pill" id="myNotesCountPill"></span></h2>
+          <p id="myNotesSubtitle">Review, filter, search, edit, or export your saved study notes across all Islamic History Books.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <button type="button" class="btn btn-sm btn-outline" id="exportNotesTxtBtn">&#8681; Export .TXT</button>
+          <button type="button" class="btn btn-sm btn-primary" id="exportNotesJsonBtn">&#8681; Export .JSON</button>
+        </div>
+      </div>
+
+      <div class="books-search-bar card-surface">
+        <div class="hadith-search-controls">
+          <div class="search-input-wrap" style="flex:1;">
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input
+              type="search"
+              id="myNotesSearchInput"
+              autocomplete="off"
+              dir="auto"
+              placeholder="Search notes by Urdu, Arabic, English text, book title, or page..."
+              aria-label="Search my book notes"
+            />
+          </div>
+          <button type="button" class="btn btn-sm btn-outline hidden" id="myNotesClearSearchBtn">Clear</button>
+        </div>
+        <div class="filter-group filter-wrap" id="myNotesBookFilter" style="margin-top:0.75rem;">
+          <button type="button" class="chip active" data-my-notes-book="all">All Books</button>
+          <button type="button" class="chip" data-my-notes-book="tarikh-ibn-kaseer">Tarikh Ibn-e-Kaseer</button>
+          <button type="button" class="chip" data-my-notes-book="usad-ul-ghabah">Usad-ul-Ghabah</button>
+        </div>
+      </div>
+
+      <div class="my-notes-grid" id="myNotesGrid"></div>
+    </section>
+
     <!-- Section: Your History & Saved -->
     <section id="tab-bookmarks" class="tab-panel">
       <div class="history-panel-card card-surface" id="recentHistoryPanel">
@@ -870,6 +1038,105 @@
     </div>
   </div>
 
+  <!-- Professional PDF Book Reader Modal -->
+  <div id="bookReaderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="readerBookTitle">
+    <div class="modal-dialog pdf-reader-dialog" id="bookReaderDialog">
+      <div class="modal-progress-track" aria-hidden="true">
+        <div class="modal-progress-bar" id="readerProgressBar"></div>
+      </div>
+
+      <div class="pdf-reader-toolbar">
+        <div class="pdf-reader-left">
+          <button type="button" class="btn btn-sm btn-outline" id="readerCloseBtn">&larr; Back</button>
+          <div class="pdf-reader-titles">
+            <strong id="readerBookTitle">Islamic History Book</strong>
+            <span id="readerVolumeMeta" class="pdf-reader-subtitle"></span>
+          </div>
+        </div>
+
+        <div class="pdf-reader-nav-controls">
+          <select id="readerVolumeSelect" class="pdf-volume-select" aria-label="Select book volume"></select>
+          <button type="button" class="btn btn-sm btn-outline" id="readerPrevPageBtn" title="Previous Page">&larr; Prev</button>
+          <div class="pdf-page-jump">
+            <input type="number" id="readerPageInput" min="1" value="1" aria-label="Page number" />
+            <span id="readerTotalPages">/ --</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline" id="readerNextPageBtn" title="Next Page">Next &rarr;</button>
+        </div>
+
+        <div class="pdf-reader-tools">
+          <button type="button" class="btn btn-sm btn-outline" id="readerZoomOutBtn" title="Zoom Out">&minus;</button>
+          <span id="readerZoomLabel" class="pdf-zoom-label">100%</span>
+          <button type="button" class="btn btn-sm btn-outline" id="readerZoomInBtn" title="Zoom In">+</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerFitWidthBtn" title="Fit to Width">Fit Width</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerSearchToggleBtn" title="Search Inside Book">&#128269; Search</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerNotesToggleBtn" title="Notes">&#128221; نوٹس</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerFullscreenBtn" title="Full-Screen Reading">&#x26F6;</button>
+          <a id="readerDownloadLink" class="btn btn-sm btn-primary" href="#" download>&#8681; Download</a>
+        </div>
+      </div>
+
+      <!-- Optional Search & Scanned PDF OCR Drawer -->
+      <div id="readerSearchDrawer" class="pdf-reader-search-drawer hidden">
+        <div class="pdf-search-row">
+          <input
+            type="search"
+            id="readerTextSearchInput"
+            placeholder="Search inside this PDF volume (when extractable text or completed OCR exists)..."
+            aria-label="Search inside PDF text"
+          />
+          <button type="button" class="btn btn-sm btn-primary" id="readerTextSearchBtn">Find in PDF</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerOcrPageBtn" title="Run optional Urdu/Arabic OCR on current page">OCR Current Page</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerOcrBatchBtn" title="Run optional OCR on next 5 scanned pages">OCR Next 5 Pages</button>
+        </div>
+        <div id="readerSearchStatus" class="pdf-search-status"></div>
+        <div id="readerSearchMatches" class="pdf-search-matches"></div>
+      </div>
+
+      <div class="pdf-reader-workspace">
+        <div class="pdf-reader-stage" id="readerStage">
+          <div id="readerLoadingState" class="pdf-reader-state hidden"></div>
+          <div id="readerErrorState" class="pdf-reader-state hidden"></div>
+          <div class="pdf-page-canvas-wrap" id="readerCanvasWrap">
+            <canvas id="readerCanvas"></canvas>
+          </div>
+          <iframe id="readerEmbedFrame" class="pdf-embed-frame hidden" title="PDF Reader"></iframe>
+        </div>
+
+        <!-- Collapsible "نوٹس" Side Panel inside Reader -->
+        <aside id="readerNotesPanel" class="pdf-reader-notes-panel" aria-label="Book Reader Notes">
+          <div class="reader-notes-header">
+            <div style="display:flex; align-items:center; gap:0.45rem;">
+              <strong id="readerNotesHeading">&#128221; نوٹس</strong>
+              <span class="count-pill" id="readerNotesCountPill">0</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" id="readerNotesCloseBtn" aria-label="Collapse notes panel">&times;</button>
+          </div>
+
+          <form id="readerNoteForm" class="reader-note-form">
+            <div class="reader-note-page-row">
+              <label for="readerNotePageInput" id="readerNotePageLabel">Page:</label>
+              <input type="number" id="readerNotePageInput" min="1" value="1" required />
+            </div>
+            <textarea
+              id="readerNoteTextarea"
+              rows="3"
+              dir="auto"
+              required
+              placeholder="Write your note in Urdu, Arabic, or English..."
+            ></textarea>
+            <div class="reader-note-form-actions">
+              <button type="submit" class="btn btn-sm btn-primary" id="readerNoteSubmitBtn">Save Note</button>
+              <button type="button" class="btn btn-sm btn-outline hidden" id="readerNoteCancelEditBtn">Cancel</button>
+            </div>
+          </form>
+
+          <div id="readerNotesList" class="reader-notes-list"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Back-to-Top & Toast Notification -->
   <button id="backToTopBtn" class="back-to-top hidden" aria-label="Back to top" title="Back to top">&#8593;</button>
   <div id="toastNotice" class="toast-notice hidden" role="status" aria-live="polite"></div>
@@ -899,6 +1166,10 @@
   <script src="js/data/urdu-sahaba.js"></script>
   <script src="js/data/urdu-sons.js"></script>
   <script src="js/data/urdu-wars.js"></script>
+  <script src="js/data/books.js"></script>
+  <script src="js/data/books-manifest.js"></script>
+  <script src="js/bookNotes.js"></script>
+  <script src="js/books.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -138,6 +138,8 @@
       "hadith-categories": "Hadith Categories",
       "hadith-collections": "Hadith Collections",
       "hadith-bookmarks": "Bookmarked Hadith",
+      books: "Islamic History Books (اسلامی تاریخی کتب)",
+      "book-notes": "My Notes (میرے نوٹس)",
       wars: "Battles & Wars (Ghazwat)",
       sahaba: "Sahabah (Companions)",
       sons: "Sons & Family Trees",
@@ -1129,6 +1131,10 @@
     setHText("screenBmRecentTitle", hUi.screenBmRecentTitle);
 
     renderHadithLibrary();
+    if (window.IslamicHistoryBooksModule) {
+      window.IslamicHistoryBooksModule.applyStaticStrings();
+      if (state.activeTab === "books") window.IslamicHistoryBooksModule.render();
+    }
 
     // Modal Back & Reset buttons
     els.modalBackBtn.textContent = ui.modal.back;
@@ -2628,6 +2634,10 @@
     renderSons();
     renderEras();
     renderHadithLibrary();
+    if (window.IslamicHistoryBooksModule) {
+      window.IslamicHistoryBooksModule.applyStaticStrings();
+      if (state.activeTab === "books") window.IslamicHistoryBooksModule.render();
+    }
     renderBookmarks();
   }
 
@@ -3085,6 +3095,12 @@
     if (tabName === "hadith-bookmarks") {
       renderHadithSubnav();
       renderHadithBookmarksScreen();
+    }
+    if (tabName === "books" && window.IslamicHistoryBooksModule) {
+      window.IslamicHistoryBooksModule.render();
+    }
+    if (tabName === "book-notes" && window.IslamicHistoryBooksModule) {
+      window.IslamicHistoryBooksModule.renderMyNotesPage();
     }
     if (tabName === "bookmarks") renderBookmarks();
     if (tabName === "quiz") {
@@ -4237,19 +4253,35 @@
     });
 
     let searchPingTimer = null;
+    let bookSearchTimer = null;
     els.globalSearch.addEventListener("input", (e) => {
       state.searchQuery = e.target.value;
       state.ddActiveIndex = -1;
       renderAll();
       renderSearchDropdown();
+      clearTimeout(bookSearchTimer);
+      const trimmedQ = state.searchQuery.trim();
+      bookSearchTimer = setTimeout(() => {
+        if (window.IslamicHistoryBooksModule) {
+          window.IslamicHistoryBooksModule.runGlobalSearch(trimmedQ);
+        }
+      }, 280);
       clearTimeout(searchPingTimer);
-      if (backend.online && state.searchQuery.trim().length >= 2) {
-        const q = state.searchQuery.trim();
+      if (backend.online && trimmedQ.length >= 2) {
         searchPingTimer = setTimeout(() => {
-          apiFetch(`/api/search?q=${encodeURIComponent(q)}&lang=${state.lang}&limit=8`).catch(() => null);
+          apiFetch(`/api/search?q=${encodeURIComponent(trimmedQ)}&lang=${state.lang}&limit=8`).catch(() => null);
         }, 450);
       }
     });
+
+    if (els.heroSearchBtn) {
+      els.heroSearchBtn.addEventListener("click", () => {
+        if (window.IslamicHistoryBooksModule && state.searchQuery.trim()) {
+          window.IslamicHistoryBooksModule.runGlobalSearch(state.searchQuery.trim(), true);
+          document.getElementById("globalBookSearchPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    }
 
     els.globalSearch.addEventListener("focus", () => {
       if (state.searchQuery.trim()) {
@@ -4289,12 +4321,14 @@
       state.searchQuery = "";
       hideSearchDropdown();
       renderAll();
+      if (window.IslamicHistoryBooksModule) window.IslamicHistoryBooksModule.runGlobalSearch("");
       els.globalSearch.focus();
     });
 
     els.resetFiltersBtn.addEventListener("click", () => {
       els.globalSearch.value = "";
       state.searchQuery = "";
+      if (window.IslamicHistoryBooksModule) window.IslamicHistoryBooksModule.runGlobalSearch("");
       state.overviewFilter = "all";
       state.seerahPeriod = "all";
       state.sahabaCat = "all";
@@ -4430,6 +4464,7 @@
         body: JSON.stringify({
           bookmarks: state.bookmarks,
           readItems: state.readItems,
+          bookProgress: window.IslamicHistoryBooksModule ? window.IslamicHistoryBooksModule.getProgress() : undefined,
           lang: state.lang
         })
       });
@@ -4459,6 +4494,9 @@
         state.readItems = mergedRead;
         saveList(STORAGE_BOOKMARKS, state.bookmarks);
         saveList(STORAGE_READ, state.readItems);
+        if (stateRes.state.bookProgress && window.IslamicHistoryBooksModule) {
+          window.IslamicHistoryBooksModule.mergeRemoteProgress(stateRes.state.bookProgress);
+        }
         updateBookmarkCount();
         renderProgressViews();
         if (mergedBm.length !== (stateRes.state.bookmarks || []).length || mergedRead.length !== (stateRes.state.readItems || []).length) {
@@ -4840,6 +4878,10 @@
         state.hadithPersonalView = "all";
         if (els.hadithSearchInput) els.hadithSearchInput.value = "";
         renderHadithLibrary();
+    if (window.IslamicHistoryBooksModule) {
+      window.IslamicHistoryBooksModule.applyStaticStrings();
+      if (state.activeTab === "books") window.IslamicHistoryBooksModule.render();
+    }
       });
     }
     if (els.hadithPersonalViewFilter) {
@@ -5082,6 +5124,20 @@
     applyTheme(savedTheme === "dark" ? "dark" : "light");
     applyFontSize(["sm", "md", "lg"].includes(state.fontSize) ? state.fontSize : "md");
     updateBookmarkCount();
+    if (window.IslamicHistoryBooksModule) {
+      window.IslamicHistoryBooksModule.init({
+        getLang: () => state.lang,
+        getBooksUi: () => (t().books || null),
+        syncBookProgress: () => syncWorkspaceToServer(),
+        switchToBooksTab: () => switchTab("books"),
+        setGlobalSearchQuery: (q) => {
+          els.globalSearch.value = q;
+          state.searchQuery = q;
+          renderAll();
+          hideSearchDropdown();
+        }
+      });
+    }
     bindEvents();
     applyLanguage(state.lang);
     initBackendBridge();
