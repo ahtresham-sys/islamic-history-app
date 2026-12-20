@@ -35,8 +35,8 @@
     lastReadPrefix: "Last Read",
     pageWord: "Page",
     volumeWord: "Volume",
-    noPdfAdded: "No PDF added yet",
-    noPdfAddedDesc: "No PDF files have been added to this book folder yet. Add real PDF files inside:",
+    noPdfAdded: "PDF coming soon",
+    noPdfAddedDesc: "PDF volumes for this book are currently being prepared and will be available soon.",
     ocrNoticeScanned:
       "Scanned image PDF detected (no embedded text layer). Search will only include pages after optional OCR completes.",
     myNotesBtn: "📝 My Notes",
@@ -675,9 +675,9 @@
 
     const missingBanner = byId("bookVolumesMissingBanner");
     if (missingBanner) {
-      if (totalVols === 0 || book.availableCount < totalVols) {
+      if (totalVols > 0 && book.availableCount < totalVols) {
         missingBanner.classList.remove("hidden");
-        missingBanner.innerHTML = `${escapeHtml(ui.noPdfAddedDesc || ui.folderHintPrefix)} <code>${escapeHtml(book.folderPath)}</code>`;
+        missingBanner.innerHTML = `${escapeHtml(ui.folderHintPrefix)} <code>${escapeHtml(book.folderPath)}</code>`;
       } else {
         missingBanner.classList.add("hidden");
       }
@@ -690,7 +690,7 @@
       grid.innerHTML = `
         <div class="card-surface" style="grid-column: 1 / -1; padding: 1.5rem; text-align: center;">
           <h4 style="margin-bottom: 0.4rem;">${escapeHtml(ui.noPdfAdded)}</h4>
-          <p class="card-meta" style="margin: 0;">${escapeHtml(ui.noPdfAddedDesc)} <code>${escapeHtml(book.folderPath)}</code></p>
+          <p class="card-meta" style="margin: 0;">${escapeHtml(ui.noPdfAddedDesc)}</p>
         </div>
       `;
       return;

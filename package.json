@@ -12,7 +12,8 @@
     "prebuild": "node scripts/generate-manifest.js",
     "build": "node scripts/generate-manifest.js",
     "test": "node --test tests/server.test.js",
-    "index:books": "node scripts/build-book-index.js"
+    "index:books": "node scripts/build-book-index.js",
+    "ocr": "node scripts/ocr-books.js"
   },
   "engines": {
     "node": ">=18.0.0"

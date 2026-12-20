@@ -1,0 +1,176 @@
+{
+  "updatedAt": "2026-12-18T18:22:36.551Z",
+  "status": "completed",
+  "primaryModel": "gemini-3.5-flash-lite",
+  "fallbackModel": "gemini-3-flash-preview",
+  "limits": {
+    "rpm": 15,
+    "rpmSource": "observed-from-429-QuotaFailure",
+    "rpd": null,
+    "rpdNote": "Exact RPD is reported by Gemini API only when a PerDay 429 limit is triggered"
+  },
+  "totals": {
+    "totalVolumes": 17,
+    "volumesFinished": 0,
+    "totalPages": 8901,
+    "pagesDone": 21,
+    "pagesLeft": 8880,
+    "percentComplete": 0.24
+  },
+  "estimates": {
+    "avgSecondsPerPage": 19.45,
+    "estimatedDaysLeft": null,
+    "note": "Pending first PerDay 429 observation to compute exact free-tier days left"
+  },
+  "current": {
+    "bookSlug": "usad-ul-ghabah",
+    "volumeNumber": 1,
+    "lastCompletedPage": 21,
+    "nextPage": 22
+  },
+  "lastSession": {
+    "pagesProcessedThisRun": 7,
+    "requestsSentThisRun": 14,
+    "stoppedReason": "completed"
+  },
+  "volumes": [
+    {
+      "bookSlug": "usad-ul-ghabah",
+      "volumeNumber": 1,
+      "fileName": "اسد الغابہ مکمل جلدیں ـ اردو زبان ترجمہ.pdf",
+      "totalPages": 2996,
+      "pagesDone": 21,
+      "status": "in_progress"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 1,
+      "fileName": "Tarikh Ibn e Kaseer 1.pdf",
+      "totalPages": 237,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 2,
+      "fileName": "Tarikh Ibn e Kaseer 2.pdf",
+      "totalPages": 195,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 3,
+      "fileName": "Tarikh Ibn e Kaseer 3.pdf",
+      "totalPages": 337,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 4,
+      "fileName": "Tarikh Ibn e Kaseer 4.pdf",
+      "totalPages": 281,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 5,
+      "fileName": "Tarikh Ibn e Kaseer 5.pdf",
+      "totalPages": 471,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 6,
+      "fileName": "Tarikh Ibn e Kaseer 6.pdf",
+      "totalPages": 471,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 7,
+      "fileName": "Tarikh Ibn e Kaseer 7.pdf",
+      "totalPages": 485,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 8,
+      "fileName": "Tarikh Ibn e Kaseer 8.pdf",
+      "totalPages": 431,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 9,
+      "fileName": "Tarikh Ibn e Kaseer 9.pdf",
+      "totalPages": 303,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 10,
+      "fileName": "Tarikh Ibn e Kaseer 10.pdf",
+      "totalPages": 433,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 11,
+      "fileName": "Tarikh Ibn e Kaseer 11.pdf",
+      "totalPages": 592,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 12,
+      "fileName": "Tarikh Ibn e Kaseer 12.pdf",
+      "totalPages": 447,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 13,
+      "fileName": "Tarikh Ibn e Kaseer 13.pdf",
+      "totalPages": 406,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 14,
+      "fileName": "Tarikh Ibn e Kaseer 14.pdf",
+      "totalPages": 353,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 15,
+      "fileName": "Tarikh Ibn e Kaseer 15.pdf",
+      "totalPages": 239,
+      "pagesDone": 0,
+      "status": "pending"
+    },
+    {
+      "bookSlug": "tarikh-ibn-kaseer",
+      "volumeNumber": 16,
+      "fileName": "Tarikh Ibn e Kaseer 16.pdf",
+      "totalPages": 224,
+      "pagesDone": 0,
+      "status": "pending"
+    }
+  ],
+  "failedPages": [],
+  "lowQualityPages": []
+}

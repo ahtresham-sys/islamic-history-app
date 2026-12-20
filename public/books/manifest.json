@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-18T13:46:07.013Z",
+  "generatedAt": "2026-12-20T18:24:34.511Z",
   "baseUrl": "/books/",
-  "totalFiles": 17,
+  "totalFiles": 16,
   "books": {
     "tarikh-ibn-kaseer": [
       {
@@ -181,19 +181,7 @@
         "url": "/books/tarikh-ibn-kaseer/Tarikh%20Ibn%20e%20Kaseer%2016.pdf"
       }
     ],
-    "usad-ul-ghabah": [
-      {
-        "bookSlug": "usad-ul-ghabah",
-        "volumeNumber": 1,
-        "titleEn": "Volume 1",
-        "titleUr": "جلد 1",
-        "startPage": 1,
-        "fileName": "اسد الغابہ مکمل جلدیں ـ اردو زبان ترجمہ.pdf",
-        "sizeBytes": 154972465,
-        "sizeLabel": "148 MB",
-        "url": "/books/usad-ul-ghabah/%D8%A7%D8%B3%D8%AF%20%D8%A7%D9%84%D8%BA%D8%A7%D8%A8%DB%81%20%D9%85%DA%A9%D9%85%D9%84%20%D8%AC%D9%84%D8%AF%DB%8C%DA%BA%20%D9%80%20%D8%A7%D8%B1%D8%AF%D9%88%20%D8%B2%D8%A8%D8%A7%D9%86%20%D8%AA%D8%B1%D8%AC%D9%85%DB%81.pdf"
-      }
-    ]
+    "usad-ul-ghabah": []
   },
   "volumes": [
     {
@@ -371,17 +359,6 @@
       "sizeBytes": 7652003,
       "sizeLabel": "7.3 MB",
       "url": "/books/tarikh-ibn-kaseer/Tarikh%20Ibn%20e%20Kaseer%2016.pdf"
-    },
-    {
-      "bookSlug": "usad-ul-ghabah",
-      "volumeNumber": 1,
-      "titleEn": "Volume 1",
-      "titleUr": "جلد 1",
-      "startPage": 1,
-      "fileName": "اسد الغابہ مکمل جلدیں ـ اردو زبان ترجمہ.pdf",
-      "sizeBytes": 154972465,
-      "sizeLabel": "148 MB",
-      "url": "/books/usad-ul-ghabah/%D8%A7%D8%B3%D8%AF%20%D8%A7%D9%84%D8%BA%D8%A7%D8%A8%DB%81%20%D9%85%DA%A9%D9%85%D9%84%20%D8%AC%D9%84%D8%AF%DB%8C%DA%BA%20%D9%80%20%D8%A7%D8%B1%D8%AF%D9%88%20%D8%B2%D8%A8%D8%A7%D9%86%20%D8%AA%D8%B1%D8%AC%D9%85%DB%81.pdf"
     }
   ]
 }
