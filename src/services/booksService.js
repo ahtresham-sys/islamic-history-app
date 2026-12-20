@@ -4,38 +4,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-function formatBytes(bytes) {
-  if (!bytes || bytes <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB"];
-  let idx = 0;
-  let val = bytes;
-  while (val >= 1024 && idx < units.length - 1) {
-    val /= 1024;
-    idx += 1;
-  }
-  return `${val >= 100 || idx === 0 ? Math.round(val) : val.toFixed(1)} ${units[idx]}`;
-}
-
-function normalizeDigits(str) {
-  const map = {
-    "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
-    "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9",
-    "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
-    "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9"
-  };
-  return String(str || "").replace(/[۰-۹٠-٩]/g, (ch) => map[ch] || ch);
-}
-
-function extractVolumeNumber(fileName) {
-  const base = normalizeDigits(path.basename(fileName, path.extname(fileName)));
-  const kwMatch = base.match(/(?:vol(?:ume)?|jild|part|book|ch|v)[\s._-]*0*(\d{1,3})/i);
-  if (kwMatch) return Number(kwMatch[1]);
-  const allNums = base.match(/(\d{1,3})/g);
-  if (allNums && allNums.length > 0) {
-    return Number(allNums[allNums.length - 1]);
-  }
-  return null;
-}
+const {
+  formatBytes,
+  normalizeDigits,
+  extractVolumeAndRange,
+  compareParsedVolumes,
+  buildVolumeTitles
+} = require("./bookMetaHelper");
 
 function isValidPdfFile(filePath) {
   let fd;
@@ -102,12 +77,15 @@ class BooksService {
         if (path.extname(entry.name).toLowerCase() !== ".pdf") continue;
         const absPath = path.join(folderAbs, entry.name);
         const check = isValidPdfFile(absPath);
-        const volNum = extractVolumeNumber(entry.name);
+        const volMeta = extractVolumeAndRange(entry.name);
         discovered.push({
           fileName: entry.name,
           absPath,
           fileUrl: this.buildPdfUrl(meta.id, entry.name),
-          parsedVolume: volNum,
+          parsedVolume: volMeta.parsedVolume,
+          bookStartPage: volMeta.bookStartPage,
+          bookEndPage: volMeta.bookEndPage,
+          bookPageRange: volMeta.bookPageRange,
           validPdf: check.valid,
           sizeBytes: check.sizeBytes,
           sizeLabel: formatBytes(check.sizeBytes),
@@ -124,11 +102,15 @@ class BooksService {
           const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
           const entries = (manifest.books && manifest.books[meta.id]) || [];
           for (const e of entries) {
+            const fallbackMeta = extractVolumeAndRange(e.fileName);
             discovered.push({
               fileName: e.fileName,
               absPath: null,
               fileUrl: this.buildPdfUrl(meta.id, e.fileName),
-              parsedVolume: e.volumeNumber,
+              parsedVolume: e.volumeNumber || fallbackMeta.parsedVolume,
+              bookStartPage: e.bookStartPage ?? fallbackMeta.bookStartPage,
+              bookEndPage: e.bookEndPage ?? fallbackMeta.bookEndPage,
+              bookPageRange: e.bookPageRange ?? fallbackMeta.bookPageRange,
               validPdf: true,
               sizeBytes: e.sizeBytes || 0,
               sizeLabel: e.sizeLabel || formatBytes(e.sizeBytes || 0),
@@ -139,12 +121,7 @@ class BooksService {
       }
     }
 
-    discovered.sort((a, b) => {
-      if (a.parsedVolume !== null && b.parsedVolume !== null && a.parsedVolume !== b.parsedVolume) {
-        return a.parsedVolume - b.parsedVolume;
-      }
-      return a.fileName.localeCompare(b.fileName, undefined, { numeric: true });
-    });
+    discovered.sort(compareParsedVolumes);
 
     const validFiles = discovered.filter((d) => d.validPdf);
     let volumes = [];
@@ -152,11 +129,15 @@ class BooksService {
     if (meta.dynamicVolumes || !meta.expectedVolumes) {
       volumes = validFiles.map((item, idx) => {
         const volNum = item.parsedVolume !== null ? item.parsedVolume : idx + 1;
+        const titles = buildVolumeTitles({ volNum, bookPageRange: item.bookPageRange });
         return {
           volumeNumber: volNum,
-          titleEn: `Volume ${volNum}`,
-          titleUr: `جلد ${volNum}`,
+          titleEn: titles.titleEn,
+          titleUr: titles.titleUr,
           startPage: 1,
+          bookStartPage: item.bookStartPage,
+          bookEndPage: item.bookEndPage,
+          bookPageRange: item.bookPageRange,
           available: true,
           validPdf: true,
           fileName: item.fileName,
@@ -275,7 +256,7 @@ class BooksService {
       }
 
       for (const vol of book.volumes) {
-        const volHay = `${book.titleEn} ${book.titleUr} volume ${vol.volumeNumber} جلد ${vol.volumeNumber} ${vol.fileName || ""}`.toLowerCase();
+        const volHay = `${book.titleEn} ${book.titleUr} ${vol.titleEn || ""} ${vol.titleUr || ""} ${vol.bookPageRange || ""} volume ${vol.volumeNumber} جلد ${vol.volumeNumber} حصہ ${vol.volumeNumber} ${vol.fileName || ""}`.toLowerCase();
         if (volHay.includes(q) || (targetVol && vol.volumeNumber === targetVol && (bookTitleMatched || q.includes("vol") || q.includes("جلد") || /^\d{1,2}$/.test(q)))) {
           results.push({
             type: "volume",

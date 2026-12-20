@@ -1041,7 +1041,7 @@
   <!-- Professional PDF Book Reader Modal -->
   <div id="bookReaderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="readerBookTitle">
     <div class="modal-dialog pdf-reader-dialog" id="bookReaderDialog">
-      <div class="modal-progress-track" aria-hidden="true">
+      <div class="modal-progress-track pdf-reader-progress-track" aria-hidden="true">
         <div class="modal-progress-bar" id="readerProgressBar"></div>
       </div>
 
@@ -1050,7 +1050,10 @@
           <button type="button" class="btn btn-sm btn-outline" id="readerCloseBtn">&larr; Back</button>
           <div class="pdf-reader-titles">
             <strong id="readerBookTitle">Islamic History Book</strong>
-            <span id="readerVolumeMeta" class="pdf-reader-subtitle"></span>
+            <div class="pdf-reader-subtitle-row">
+              <span id="readerVolumeMeta" class="pdf-reader-subtitle"></span>
+              <span id="readerBookPageRangeBadge" class="pill pdf-range-badge hidden"></span>
+            </div>
           </div>
         </div>
 
@@ -1058,20 +1061,25 @@
           <select id="readerVolumeSelect" class="pdf-volume-select" aria-label="Select book volume"></select>
           <button type="button" class="btn btn-sm btn-outline" id="readerPrevPageBtn" title="Previous Page">&larr; Prev</button>
           <div class="pdf-page-jump">
-            <input type="number" id="readerPageInput" min="1" value="1" aria-label="Page number" />
-            <span id="readerTotalPages">/ --</span>
+            <label for="readerPageInput" id="readerGoToLabel" class="sr-only">Go to page</label>
+            <input type="number" id="readerPageInput" min="1" value="1" aria-label="Go to page" title="Go to page (/)" />
+            <button type="button" class="btn btn-sm btn-outline" id="readerPageGoBtn" title="Go to page">Go</button>
+            <span id="readerPageIndicator" class="pill pill-gold pdf-page-indicator">1 / --</span>
+            <span id="readerTotalPages" class="sr-only">/ --</span>
           </div>
           <button type="button" class="btn btn-sm btn-outline" id="readerNextPageBtn" title="Next Page">Next &rarr;</button>
         </div>
 
         <div class="pdf-reader-tools">
-          <button type="button" class="btn btn-sm btn-outline" id="readerZoomOutBtn" title="Zoom Out">&minus;</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerZoomOutBtn" title="Zoom Out (-)">&minus;</button>
           <span id="readerZoomLabel" class="pdf-zoom-label">100%</span>
-          <button type="button" class="btn btn-sm btn-outline" id="readerZoomInBtn" title="Zoom In">+</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerZoomInBtn" title="Zoom In (+)">+</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerViewModeBtn" title="Switch view mode">Single Page</button>
           <button type="button" class="btn btn-sm btn-outline" id="readerFitWidthBtn" title="Fit to Width">Fit Width</button>
           <button type="button" class="btn btn-sm btn-outline" id="readerSearchToggleBtn" title="Search Inside Book">&#128269; Search</button>
-          <button type="button" class="btn btn-sm btn-outline" id="readerNotesToggleBtn" title="Notes">&#128221; نوٹس</button>
-          <button type="button" class="btn btn-sm btn-outline" id="readerFullscreenBtn" title="Full-Screen Reading">&#x26F6;</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerNotesToggleBtn" title="Notes (N)">&#128221; نوٹس</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerShortcutsBtn" title="Keyboard Shortcuts (?)">&#9000; ?</button>
+          <button type="button" class="btn btn-sm btn-outline" id="readerFullscreenBtn" title="Full-Screen Reading (F)">&#x26F6;</button>
           <a id="readerDownloadLink" class="btn btn-sm btn-primary" href="#" download>&#8681; Download</a>
         </div>
       </div>
@@ -1095,11 +1103,12 @@
 
       <div class="pdf-reader-workspace">
         <div class="pdf-reader-stage" id="readerStage">
-          <div id="readerLoadingState" class="pdf-reader-state hidden"></div>
+          <div id="readerLoadingState" class="pdf-reader-state pdf-reader-skeleton-wrap hidden"></div>
           <div id="readerErrorState" class="pdf-reader-state hidden"></div>
           <div class="pdf-page-canvas-wrap" id="readerCanvasWrap">
             <canvas id="readerCanvas"></canvas>
           </div>
+          <div id="readerVolBoundaryNav" class="pdf-vol-boundary-nav hidden"></div>
           <iframe id="readerEmbedFrame" class="pdf-embed-frame hidden" title="PDF Reader"></iframe>
         </div>
 
@@ -1133,6 +1142,27 @@
 
           <div id="readerNotesList" class="reader-notes-list"></div>
         </aside>
+      </div>
+
+      <!-- Mobile-friendly sticky bottom bar with large touch targets -->
+      <div id="readerMobileBar" class="pdf-reader-mobile-bar">
+        <button type="button" class="btn btn-outline pdf-mobile-nav-btn" id="readerMobilePrevBtn">&larr; Prev</button>
+        <div class="pdf-mobile-center">
+          <span id="readerMobilePageIndicator" class="pdf-mobile-page-badge">1 / --</span>
+          <button type="button" class="btn btn-sm btn-outline pdf-mobile-notes-btn" id="readerMobileNotesBtn" title="Notes">&#128221;</button>
+        </div>
+        <button type="button" class="btn btn-primary pdf-mobile-nav-btn" id="readerMobileNextBtn">Next &rarr;</button>
+      </div>
+
+      <!-- Keyboard Shortcuts Help Modal inside Reader -->
+      <div id="readerShortcutsModal" class="pdf-shortcuts-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="readerShortcutsTitle">
+        <div class="pdf-shortcuts-card card-surface">
+          <div class="reader-notes-header">
+            <strong id="readerShortcutsTitle">&#9000; Keyboard Shortcuts</strong>
+            <button type="button" class="btn btn-sm btn-outline" id="readerShortcutsCloseBtn" aria-label="Close shortcuts">&times;</button>
+          </div>
+          <div id="readerShortcutsBody" class="pdf-shortcuts-body"></div>
+        </div>
       </div>
     </div>
   </div>

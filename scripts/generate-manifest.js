@@ -3,42 +3,17 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
+const {
+  formatBytes,
+  naturalCompare,
+  extractVolumeAndRange,
+  compareParsedVolumes,
+  buildVolumeTitles
+} = require("../src/services/bookMetaHelper");
+
 const ROOT_DIR = path.resolve(__dirname, "..");
 const BOOKS_ROOT = path.join(ROOT_DIR, "public", "books");
 const MANIFEST_PATH = path.join(BOOKS_ROOT, "manifest.json");
-
-function formatBytes(bytes) {
-  if (!bytes || bytes <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB"];
-  let idx = 0;
-  let val = bytes;
-  while (val >= 1024 && idx < units.length - 1) {
-    val /= 1024;
-    idx += 1;
-  }
-  return `${val >= 100 || idx === 0 ? Math.round(val) : val.toFixed(1)} ${units[idx]}`;
-}
-
-function normalizeDigits(str) {
-  const map = {
-    "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
-    "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9",
-    "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
-    "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9"
-  };
-  return String(str || "").replace(/[۰-۹٠-٩]/g, (ch) => map[ch] || ch);
-}
-
-function extractVolumeNumber(fileName) {
-  const base = normalizeDigits(path.basename(fileName, path.extname(fileName)));
-  const kwMatch = base.match(/(?:vol(?:ume)?|jild|part|book|ch|v)[\s._-]*0*(\d{1,3})/i);
-  if (kwMatch) return Number(kwMatch[1]);
-  const allNums = base.match(/(\d{1,3})/g);
-  if (allNums && allNums.length > 0) {
-    return Number(allNums[allNums.length - 1]);
-  }
-  return null;
-}
 
 function hasPdfSignature(filePath) {
   let fd;
@@ -61,10 +36,6 @@ function hasPdfSignature(filePath) {
       } catch (_ignore) {}
     }
   }
-}
-
-function naturalCompare(a, b) {
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
 }
 
 function generateManifest() {
@@ -93,10 +64,13 @@ function generateManifest() {
       .map((fileName) => {
         const absPath = path.join(dirAbs, fileName);
         const check = hasPdfSignature(absPath);
-        const parsedVolume = extractVolumeNumber(fileName);
+        const meta = extractVolumeAndRange(fileName);
         return {
           bookSlug: slug,
-          parsedVolume,
+          parsedVolume: meta.parsedVolume,
+          bookStartPage: meta.bookStartPage,
+          bookEndPage: meta.bookEndPage,
+          bookPageRange: meta.bookPageRange,
           fileName,
           sizeBytes: check.sizeBytes,
           sizeLabel: formatBytes(check.sizeBytes),
@@ -106,21 +80,20 @@ function generateManifest() {
       })
       .filter((item) => item.validPdf);
 
-    parsed.sort((a, b) => {
-      if (a.parsedVolume !== null && b.parsedVolume !== null && a.parsedVolume !== b.parsedVolume) {
-        return a.parsedVolume - b.parsedVolume;
-      }
-      return naturalCompare(a.fileName, b.fileName);
-    });
+    parsed.sort(compareParsedVolumes);
 
     const bookVolumes = parsed.map((item, idx) => {
       const volNum = item.parsedVolume !== null ? item.parsedVolume : idx + 1;
+      const titles = buildVolumeTitles({ volNum, bookPageRange: item.bookPageRange });
       return {
         bookSlug: slug,
         volumeNumber: volNum,
-        titleEn: `Volume ${volNum}`,
-        titleUr: `جلد ${volNum}`,
+        titleEn: titles.titleEn,
+        titleUr: titles.titleUr,
         startPage: 1,
+        bookStartPage: item.bookStartPage,
+        bookEndPage: item.bookEndPage,
+        bookPageRange: item.bookPageRange,
         fileName: item.fileName,
         sizeBytes: item.sizeBytes,
         sizeLabel: item.sizeLabel,

@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-18T18:22:36.551Z",
-  "status": "completed",
+  "updatedAt": "2026-12-20T18:37:37.822Z",
+  "status": "running",
   "primaryModel": "gemini-3.5-flash-lite",
   "fallbackModel": "gemini-3-flash-preview",
   "limits": {
@@ -10,45 +10,37 @@
     "rpdNote": "Exact RPD is reported by Gemini API only when a PerDay 429 limit is triggered"
   },
   "totals": {
-    "totalVolumes": 17,
+    "totalVolumes": 16,
     "volumesFinished": 0,
-    "totalPages": 8901,
-    "pagesDone": 21,
-    "pagesLeft": 8880,
-    "percentComplete": 0.24
+    "totalPages": 5905,
+    "pagesDone": 28,
+    "pagesLeft": 5877,
+    "percentComplete": 0.47
   },
   "estimates": {
-    "avgSecondsPerPage": 19.45,
+    "avgSecondsPerPage": 5.53,
     "estimatedDaysLeft": null,
     "note": "Pending first PerDay 429 observation to compute exact free-tier days left"
   },
   "current": {
-    "bookSlug": "usad-ul-ghabah",
+    "bookSlug": "tarikh-ibn-kaseer",
     "volumeNumber": 1,
-    "lastCompletedPage": 21,
-    "nextPage": 22
+    "lastCompletedPage": 28,
+    "nextPage": 29
   },
   "lastSession": {
-    "pagesProcessedThisRun": 7,
-    "requestsSentThisRun": 14,
-    "stoppedReason": "completed"
+    "pagesProcessedThisRun": 28,
+    "requestsSentThisRun": 32,
+    "stoppedReason": "running"
   },
   "volumes": [
-    {
-      "bookSlug": "usad-ul-ghabah",
-      "volumeNumber": 1,
-      "fileName": "اسد الغابہ مکمل جلدیں ـ اردو زبان ترجمہ.pdf",
-      "totalPages": 2996,
-      "pagesDone": 21,
-      "status": "in_progress"
-    },
     {
       "bookSlug": "tarikh-ibn-kaseer",
       "volumeNumber": 1,
       "fileName": "Tarikh Ibn e Kaseer 1.pdf",
       "totalPages": 237,
-      "pagesDone": 0,
-      "status": "pending"
+      "pagesDone": 28,
+      "status": "in_progress"
     },
     {
       "bookSlug": "tarikh-ibn-kaseer",

@@ -215,9 +215,10 @@ test("Full-stack Node.js server API, Auth, Study Sync, Notes, Search & Quiz", as
     assert.ok(usad);
     assert.equal(tarikh.availableCount, 16);
     assert.equal(tarikh.volumes.length, 16);
-    assert.equal(usad.availableCount, 0);
-    assert.equal(usad.volumes.length, 0);
-    assert.equal(usad.status, "unavailable");
+    assert.equal(usad.availableCount, 2);
+    assert.equal(usad.volumes.length, 2);
+    assert.match(usad.volumes[0].titleUr, /حصہ 1/);
+    assert.match(usad.volumes[1].titleUr, /حصہ 2/);
 
     const search = await request("/api/books/search?q=Tarikh&lang=en");
     assert.equal(search.status, 200);
@@ -263,8 +264,9 @@ test("Full-stack Node.js server API, Auth, Study Sync, Notes, Search & Quiz", as
           tarikh.volumes[0].fileUrl,
           "https://cdn.example.com/books/tarikh-ibn-kaseer/Tarikh%20Ibn%20e%20Kaseer%201.pdf"
         );
-        assert.equal(usad.availableCount, 0);
-        assert.equal(usad.volumes.length, 0);
+        assert.equal(usad.availableCount, 2);
+        assert.equal(usad.volumes.length, 2);
+        assert.ok(usad.volumes[0].fileUrl.startsWith("https://cdn.example.com/books/usad-ul-ghabah/"));
       } finally {
         fs.rmSync(simDir, { recursive: true, force: true });
       }

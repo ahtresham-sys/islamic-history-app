@@ -57,7 +57,16 @@
     noMyNotes: "No book notes saved yet. Open any volume in the PDF reader and add a note in the نوٹس panel.",
     exportTxtBtn: "⇩ Export .TXT",
     exportJsonBtn: "⇩ Export .JSON",
-    allBooksChip: "All Books"
+    allBooksChip: "All Books",
+    tarikhBookName: "Tarikh Ibn-e-Kaseer",
+    usadBookName: "Usad-ul-Ghabah",
+    confirmDeleteNote: "Delete this saved note?",
+    shortcutsTitle: "⌨ Keyboard Shortcuts",
+    singlePageMode: "Single Page",
+    fitWidthMode: "Fit Width",
+    prevVolumeBtn: "← Previous Volume",
+    nextVolumeBtn: "Next Volume →",
+    invalidPageMsg: "Please enter a valid page number:"
   };
 
   function escapeHtml(str) {
@@ -110,6 +119,7 @@
     reader: {
       open: false,
       notesOpen: true,
+      shortcutsOpen: false,
       editingNoteId: null,
       bookId: null,
       volumeNumber: null,
@@ -118,7 +128,8 @@
       currentPage: 1,
       totalPages: 0,
       scale: 1.0,
-      fitWidth: true,
+      fitWidth: false,
+      viewMode: "single",
       renderTask: null,
       docCache: new Map(),
       ocrPages: new Map(), // key: `${bookId}:v${vol}:${page}` -> text
@@ -175,9 +186,12 @@
           const num = Number(v.volumeNumber) || idx + 1;
           return {
             volumeNumber: num,
-            titleEn: v.titleEn || `Volume ${num}`,
-            titleUr: v.titleUr || `جلد ${num}`,
+            titleEn: v.titleEn || (v.bookPageRange ? `Part ${num} (Pages ${v.bookPageRange})` : `Volume ${num}`),
+            titleUr: v.titleUr || (v.bookPageRange ? `حصہ ${num} (صفحات ${v.bookPageRange})` : `جلد ${num}`),
             startPage: v.startPage || 1,
+            bookStartPage: v.bookStartPage || null,
+            bookEndPage: v.bookEndPage || null,
+            bookPageRange: v.bookPageRange || null,
             available: true,
             validPdf: true,
             fileName: v.fileName,
@@ -270,6 +284,9 @@
     state.progress.volumes[key] = {
       page: state.progress.lastPage,
       numPages: Math.max(0, Number(numPages) || 0),
+      scale: Number((state.reader.scale || 1).toFixed(2)),
+      fitWidth: Boolean(state.reader.fitWidth),
+      viewMode: state.reader.viewMode === "fit-width" ? "fit-width" : "single",
       updatedAt: now
     };
     saveProgress(state.progress);
@@ -787,6 +804,10 @@
     if (mnSearch && ui.myNotesSearchPlaceholder) mnSearch.placeholder = ui.myNotesSearchPlaceholder;
     const allChip = document.querySelector("#myNotesBookFilter [data-my-notes-book='all']");
     if (allChip && ui.allBooksChip) allChip.textContent = ui.allBooksChip;
+    const tarikhChip = document.querySelector("#myNotesBookFilter [data-my-notes-book='tarikh-ibn-kaseer']");
+    if (tarikhChip && ui.tarikhBookName) tarikhChip.textContent = ui.tarikhBookName;
+    const usadChip = document.querySelector("#myNotesBookFilter [data-my-notes-book='usad-ul-ghabah']");
+    if (usadChip && ui.usadBookName) usadChip.textContent = ui.usadBookName;
 
     updateNotesBadges();
     if (state.reader.open) {
@@ -864,21 +885,136 @@
     if (type === "error" && errEl) errEl.innerHTML = html;
   }
 
-  function updateReaderToolbarUi() {
-    const { bookId, volumeNumber, currentPage, totalPages, scale, fitWidth } = state.reader;
+  function buildReaderSkeletonHtml(msgText) {
+    return `
+      <div class="pdf-skeleton-card" aria-hidden="true">
+        <div class="pdf-skeleton-line" style="width:62%; margin:0 auto;"></div>
+        <div class="pdf-skeleton-page-box"></div>
+        <div class="pdf-skeleton-line" style="width:85%;"></div>
+        <div class="pdf-skeleton-line" style="width:72%;"></div>
+      </div>
+      <p style="margin:0; font-weight:600;">${escapeHtml(msgText)}</p>
+    `;
+  }
+
+  function isBookRtl(book) {
+    if (book && book.languageEn === "Urdu") return true;
+    return getLang() === "ur" || document.documentElement.dir === "rtl";
+  }
+
+  function showReaderToast(msg) {
+    const toast = byId("toastNotice");
+    if (!toast || !msg) return;
+    toast.textContent = msg;
+    toast.classList.remove("hidden");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.add("hidden"), 2600);
+  }
+
+  function renderShortcutsModalContent() {
+    const titleEl = byId("readerShortcutsTitle");
+    const bodyEl = byId("readerShortcutsBody");
+    const isUr = getLang() === "ur";
+    const ui = getUi();
+    if (titleEl) titleEl.textContent = ui.shortcutsTitle || "⌨ Keyboard Shortcuts";
+    if (!bodyEl) return;
+
+    const rows = isUr
+      ? [
+          ["Arrow Down / PageDown / Space", "اگلا صفحہ"],
+          ["Arrow Up / PageUp", "پچھلا صفحہ"],
+          ["Arrow Left / Right (صفحہ وار موڈ)", "اگلا / پچھلا صفحہ (اردو دائیں سے بائیں)"],
+          ["Home / End", "پہلا صفحہ / آخری صفحہ"],
+          ["+ / -", "زوم ان / زوم آؤٹ"],
+          ["/", "صفحہ نمبر باکس پر جائیں"],
+          ["N", "نوٹس پینل کھولیں / بند کریں"],
+          ["F", "فل اسکرین"],
+          ["?", "کی بورڈ شارٹ کٹس"],
+          ["Esc", "پینلز یا ریڈر بند کریں"]
+        ]
+      : [
+          ["Arrow Down / PageDown / Space", "Next page"],
+          ["Arrow Up / PageUp", "Previous page"],
+          ["Arrow Left / Right (Single-Page RTL)", "Next / Previous page (Urdu RTL)"],
+          ["Home / End", "First page / Last page"],
+          ["+ / -", "Zoom in / Zoom out"],
+          ["/", "Focus Go to page input"],
+          ["N", "Toggle Notes panel"],
+          ["F", "Toggle Fullscreen"],
+          ["?", "Show Keyboard Shortcuts"],
+          ["Esc", "Close active panel / modal"]
+        ];
+
+    bodyEl.innerHTML = rows
+      .map(
+        ([k, desc]) =>
+          `<div class="pdf-shortcut-row"><span>${escapeHtml(desc)}</span><kbd class="pdf-shortcut-kbd">${escapeHtml(k)}</kbd></div>`
+      )
+      .join("");
+  }
+
+  function renderVolumeBoundaryNav() {
+    const el = byId("readerVolBoundaryNav");
+    if (!el) return;
+    const { bookId, volumeNumber, currentPage, totalPages } = state.reader;
     const book = state.books.find((b) => b.id === bookId);
+    if (!book || !totalPages) {
+      el.classList.add("hidden");
+      el.innerHTML = "";
+      return;
+    }
+
+    const availVols = (book.volumes || []).filter((v) => v.available);
+    const idx = availVols.findIndex((v) => v.volumeNumber === Number(volumeNumber));
+    const prevVol = idx > 0 ? availVols[idx - 1] : null;
+    const nextVol = idx >= 0 && idx < availVols.length - 1 ? availVols[idx + 1] : null;
+    const isUr = getLang() === "ur";
+    const ui = getUi();
+
+    const showPrev = currentPage === 1 && prevVol;
+    const showNext = currentPage >= totalPages && nextVol;
+
+    if (!showPrev && !showNext) {
+      el.classList.add("hidden");
+      el.innerHTML = "";
+      return;
+    }
+
+    let html = "";
+    if (showPrev) {
+      const label = isUr ? prevVol.titleUr : prevVol.titleEn;
+      html += `<button type="button" class="btn btn-sm btn-outline" data-open-book-vol="${escapeHtml(book.id)}" data-vol-num="${prevVol.volumeNumber}" data-start-page="1">${escapeHtml(ui.prevVolumeBtn || "← Previous Volume")} (${escapeHtml(label)})</button>`;
+    }
+    if (showNext) {
+      const label = isUr ? nextVol.titleUr : nextVol.titleEn;
+      html += `<button type="button" class="btn btn-sm btn-primary" data-open-book-vol="${escapeHtml(book.id)}" data-vol-num="${nextVol.volumeNumber}" data-start-page="1">${escapeHtml(ui.nextVolumeBtn || "Next Volume →")} (${escapeHtml(label)})</button>`;
+    }
+    el.innerHTML = html;
+    el.classList.remove("hidden");
+  }
+
+  function updateReaderToolbarUi() {
+    const { bookId, volumeNumber, currentPage, totalPages, scale, fitWidth, viewMode } = state.reader;
+    const book = state.books.find((b) => b.id === bookId);
+    const vol = book?.volumes?.find((v) => v.volumeNumber === Number(volumeNumber));
     const isUr = getLang() === "ur";
     const ui = getUi();
 
     const closeBtn = byId("readerCloseBtn");
     const titleEl = byId("readerBookTitle");
     const metaEl = byId("readerVolumeMeta");
+    const rangeEl = byId("readerBookPageRangeBadge");
     const pageInput = byId("readerPageInput");
     const totalEl = byId("readerTotalPages");
+    const indicatorEl = byId("readerPageIndicator");
+    const mobIndicatorEl = byId("readerMobilePageIndicator");
     const prevBtn = byId("readerPrevPageBtn");
     const nextBtn = byId("readerNextPageBtn");
+    const mobPrevBtn = byId("readerMobilePrevBtn");
+    const mobNextBtn = byId("readerMobileNextBtn");
     const zoomLbl = byId("readerZoomLabel");
     const fitBtn = byId("readerFitWidthBtn");
+    const viewBtn = byId("readerViewModeBtn");
     const searchBtn = byId("readerSearchToggleBtn");
     const dlEl = byId("readerDownloadLink");
     const barEl = byId("readerProgressBar");
@@ -888,23 +1024,60 @@
       closeBtn.setAttribute("aria-label", isUr ? "فہرست جلدیں پر واپس جائیں" : "Back to book volumes");
     }
     if (book && titleEl) titleEl.textContent = isUr ? book.titleUr : book.titleEn;
-    if (book && metaEl) metaEl.textContent = `${isUr ? "جلد" : "Volume"} ${volumeNumber} (${isUr ? book.languageUr : book.languageEn})`;
+    if (book && metaEl) {
+      const volTitle = vol ? (isUr ? vol.titleUr : vol.titleEn) : `${isUr ? "جلد" : "Volume"} ${volumeNumber}`;
+      metaEl.textContent = `${volTitle} (${isUr ? book.languageUr : book.languageEn})`;
+    }
+    if (rangeEl) {
+      if (vol && vol.bookPageRange) {
+        rangeEl.textContent = isUr
+          ? `کتاب کے صفحات ${vol.bookPageRange}`
+          : `Book pages ${vol.bookPageRange}`;
+        rangeEl.classList.remove("hidden");
+      } else {
+        rangeEl.classList.add("hidden");
+        rangeEl.textContent = "";
+      }
+    }
+
+    const pageSummary = `${currentPage} / ${totalPages || "--"}`;
     if (pageInput) {
       pageInput.value = String(currentPage);
       pageInput.max = String(Math.max(1, totalPages || 9999));
     }
     if (totalEl) totalEl.textContent = `/ ${totalPages || "--"}`;
+    if (indicatorEl) indicatorEl.textContent = pageSummary;
+    if (mobIndicatorEl) mobIndicatorEl.textContent = pageSummary;
+
+    const prevText = isUr ? "← پچھلا" : "← Prev";
+    const nextText = isUr ? "اگلا →" : "Next →";
+    const atStart = currentPage <= 1;
+    const atEnd = totalPages > 0 && currentPage >= totalPages;
+
     if (prevBtn) {
-      prevBtn.textContent = isUr ? "← پچھلا" : "← Prev";
-      prevBtn.disabled = currentPage <= 1;
+      prevBtn.textContent = prevText;
+      prevBtn.disabled = atStart;
     }
     if (nextBtn) {
-      nextBtn.textContent = isUr ? "اگلا →" : "Next →";
-      nextBtn.disabled = totalPages > 0 && currentPage >= totalPages;
+      nextBtn.textContent = nextText;
+      nextBtn.disabled = atEnd;
     }
+    if (mobPrevBtn) {
+      mobPrevBtn.textContent = prevText;
+      mobPrevBtn.disabled = atStart;
+    }
+    if (mobNextBtn) {
+      mobNextBtn.textContent = nextText;
+      mobNextBtn.disabled = atEnd;
+    }
+
     if (zoomLbl) zoomLbl.textContent = `${Math.round(scale * 100)}%`;
+    if (viewBtn) {
+      viewBtn.textContent = viewMode === "fit-width" ? (ui.fitWidthMode || "Fit Width") : (ui.singlePageMode || "Single Page");
+      viewBtn.classList.toggle("btn-primary", viewMode === "single");
+    }
     if (fitBtn) {
-      fitBtn.textContent = isUr ? "چوڑائی فٹ" : "Fit Width";
+      fitBtn.textContent = ui.fitWidthMode || (isUr ? "چوڑائی فٹ" : "Fit Width");
       fitBtn.classList.toggle("btn-primary", fitWidth);
     }
     if (searchBtn) searchBtn.textContent = isUr ? "🔍 تلاش" : "🔍 Search";
@@ -935,6 +1108,9 @@
       const npInp = byId("readerNotePageInput");
       if (npInp) npInp.value = String(currentPage);
     }
+
+    renderShortcutsModalContent();
+    renderVolumeBoundaryNav();
   }
 
   function set(id, val) {
@@ -979,14 +1155,14 @@
         const pgLbl = `${ui.pageWord} ${n.pageNumber}`;
         const dateStr = store.formatDate(n.createdAt, lang);
         return `
-          <article class="reader-note-card" data-note-jump-page="${n.pageNumber}" tabindex="0" role="button">
+          <article class="reader-note-card">
             <div class="reader-note-card-top">
-              <span class="pill pill-gold">${escapeHtml(pgLbl)}</span>
+              <button type="button" class="pill pill-gold reader-note-page-link" data-note-jump-page="${n.pageNumber}" title="${escapeHtml(ui.jumpPageBtn)}">${escapeHtml(pgLbl)} &rarr;</button>
               <span class="card-meta" style="margin:0; font-size:0.78rem;">${escapeHtml(dateStr)}</span>
             </div>
             <p class="reader-note-text" dir="auto">${escapeHtml(n.text)}</p>
             <div class="reader-note-card-actions">
-              <span class="card-meta" style="margin:0; font-size:0.78rem;">${escapeHtml(ui.jumpPageBtn)} &rarr;</span>
+              <button type="button" class="btn btn-sm btn-outline" data-note-jump-page="${n.pageNumber}">${escapeHtml(ui.jumpPageBtn)}</button>
               <div style="display:flex; gap:0.35rem;">
                 <button type="button" class="btn btn-sm btn-outline" data-note-edit="${escapeHtml(n.id)}">${escapeHtml(ui.editBtn)}</button>
                 <button type="button" class="btn btn-sm btn-danger" data-note-delete="${escapeHtml(n.id)}">${escapeHtml(ui.deleteBtn)}</button>
@@ -1108,6 +1284,11 @@
       if (state.reader.fitWidth) {
         const availableWidth = Math.max(280, stage.clientWidth - 40);
         state.reader.scale = Math.max(0.45, Math.min(2.6, availableWidth / baseViewport.width));
+      } else if (state.reader.viewMode === "single" && !state.reader.manualZoom) {
+        const availableWidth = Math.max(280, stage.clientWidth - 36);
+        const availableHeight = Math.max(320, stage.clientHeight - 36);
+        const fitScale = Math.min(availableWidth / baseViewport.width, availableHeight / baseViewport.height);
+        state.reader.scale = Math.max(0.45, Math.min(2.2, fitScale));
       }
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1157,6 +1338,8 @@
 
     state.selectedBookId = bookId;
     state.reader.open = true;
+    state.reader.shortcutsOpen = false;
+    byId("readerShortcutsModal")?.classList.add("hidden");
     state.reader.editingNoteId = null;
     if (typeof window.innerWidth === "number" && window.innerWidth <= 900) {
       state.reader.notesOpen = false;
@@ -1166,6 +1349,14 @@
     state.reader.fileUrl = vol.fileUrl;
     state.reader.currentPage = initialPage;
     state.reader.totalPages = 0;
+    state.reader.viewMode = savedRec && savedRec.viewMode === "fit-width" ? "fit-width" : "single";
+    state.reader.fitWidth = savedRec && typeof savedRec.fitWidth === "boolean" ? savedRec.fitWidth : state.reader.viewMode === "fit-width";
+    state.reader.manualZoom = Boolean(savedRec && !state.reader.fitWidth && typeof savedRec.scale === "number");
+    if (savedRec && typeof savedRec.scale === "number" && savedRec.scale >= 0.45 && savedRec.scale <= 3.0) {
+      state.reader.scale = savedRec.scale;
+    } else {
+      state.reader.scale = 1.0;
+    }
 
     renderReaderNotesPanel();
 
@@ -1206,7 +1397,7 @@
 
     setReaderStateMessage(
       "loading",
-      `<div class="spinner"></div><p>${escapeHtml(isUr ? "پی ڈی ایف جلد لوڈ ہو رہی ہے..." : "Loading PDF volume...")}</p>`
+      buildReaderSkeletonHtml(isUr ? "پی ڈی ایف جلد لوڈ ہو رہی ہے..." : "Loading PDF volume...")
     );
     updateReaderToolbarUi();
 
@@ -1485,6 +1676,7 @@
       }
 
       if (e.target.closest("[data-retry-reader]") && state.reader.bookId && state.reader.volumeNumber) {
+        if (state.reader.fileUrl) state.reader.docCache.delete(state.reader.fileUrl);
         openVolumeReader(state.reader.bookId, state.reader.volumeNumber, state.reader.currentPage);
         return;
       }
@@ -1540,7 +1732,8 @@
       if (noteDeleteBtn) {
         e.stopPropagation();
         const store = getNotesStore();
-        if (store) {
+        const ui = getUi();
+        if (store && window.confirm(ui.confirmDeleteNote || "Delete this saved note?")) {
           store.remove(noteDeleteBtn.dataset.noteDelete);
           if (state.reader.editingNoteId === noteDeleteBtn.dataset.noteDelete) {
             state.reader.editingNoteId = null;
@@ -1599,27 +1792,56 @@
       if (e.target === byId("bookReaderModal")) closeReader();
     });
 
+    const submitGoToPage = () => {
+      const inp = byId("readerPageInput");
+      if (!inp || !state.reader.pdfDoc) return;
+      const raw = Number(inp.value);
+      const total = state.reader.pdfDoc.numPages || 1;
+      if (!Number.isInteger(raw) || raw < 1 || raw > total) {
+        const ui = getUi();
+        showReaderToast(`${ui.invalidPageMsg || "Please enter a valid page number:"} 1 - ${total}`);
+        inp.value = String(state.reader.currentPage);
+        return;
+      }
+      goToReaderPage(raw);
+    };
+
     byId("readerPrevPageBtn")?.addEventListener("click", () => goToReaderPage(state.reader.currentPage - 1));
     byId("readerNextPageBtn")?.addEventListener("click", () => goToReaderPage(state.reader.currentPage + 1));
-
-    byId("readerPageInput")?.addEventListener("change", (e) => {
-      goToReaderPage(Number(e.target.value));
+    byId("readerMobilePrevBtn")?.addEventListener("click", () => goToReaderPage(state.reader.currentPage - 1));
+    byId("readerMobileNextBtn")?.addEventListener("click", () => goToReaderPage(state.reader.currentPage + 1));
+    byId("readerMobileNotesBtn")?.addEventListener("click", () => {
+      state.reader.notesOpen = !state.reader.notesOpen;
+      updateReaderToolbarUi();
+      if (state.reader.pdfDoc && (state.reader.fitWidth || state.reader.viewMode === "single")) {
+        renderCurrentPdfPage();
+      }
     });
+
+    byId("readerPageGoBtn")?.addEventListener("click", submitGoToPage);
+    byId("readerPageInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitGoToPage();
+      }
+    });
+    byId("readerPageInput")?.addEventListener("change", submitGoToPage);
 
     byId("readerVolumeSelect")?.addEventListener("change", (e) => {
       const newVol = Number(e.target.value);
       openVolumeReader(state.reader.bookId, newVol, null);
     });
 
-    // Recalculate Fit-to-Width cleanly on mobile orientation change or resize
+    // Recalculate Fit-to-Width or Single-Page fit cleanly on mobile orientation change or resize
     let resizeTimer = null;
     window.addEventListener("resize", () => {
-      if (!state.reader.open || !state.reader.fitWidth || !state.reader.pdfDoc) return;
+      if (!state.reader.open || !state.reader.pdfDoc) return;
+      if (!state.reader.fitWidth && (state.reader.viewMode !== "single" || state.reader.manualZoom)) return;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => renderCurrentPdfPage(), 140);
     });
 
-    // Mobile horizontal swipe for comfortable page flipping in Fit-Width mode
+    // Mobile horizontal swipe for comfortable page flipping (follows Urdu RTL logic)
     const stageEl = byId("readerStage");
     if (stageEl) {
       let touchStartX = 0;
@@ -1637,12 +1859,15 @@
       stageEl.addEventListener(
         "touchend",
         (e) => {
-          if (!state.reader.open || !state.reader.fitWidth || e.changedTouches.length !== 1) return;
+          if (!state.reader.open || e.changedTouches.length !== 1) return;
+          const canSwipeHoriz = state.reader.viewMode === "single" || stageEl.scrollWidth <= stageEl.clientWidth + 8;
+          if (!canSwipeHoriz) return;
           const dx = e.changedTouches[0].clientX - touchStartX;
           const dy = e.changedTouches[0].clientY - touchStartY;
-          if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-            const isRtl = getLang() === "ur";
-            const forward = isRtl ? dx > 0 : dx < 0;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            const book = state.books.find((b) => b.id === state.reader.bookId);
+            const rtl = isBookRtl(book);
+            const forward = rtl ? dx > 0 : dx < 0;
             goToReaderPage(state.reader.currentPage + (forward ? 1 : -1));
           }
         },
@@ -1652,22 +1877,33 @@
 
     byId("readerZoomInBtn")?.addEventListener("click", () => {
       state.reader.fitWidth = false;
+      state.reader.manualZoom = true;
       state.reader.scale = Math.min(3.0, state.reader.scale + 0.2);
       renderCurrentPdfPage();
     });
 
     byId("readerZoomOutBtn")?.addEventListener("click", () => {
       state.reader.fitWidth = false;
+      state.reader.manualZoom = true;
       state.reader.scale = Math.max(0.45, state.reader.scale - 0.2);
+      renderCurrentPdfPage();
+    });
+
+    byId("readerViewModeBtn")?.addEventListener("click", () => {
+      state.reader.viewMode = state.reader.viewMode === "single" ? "fit-width" : "single";
+      state.reader.fitWidth = state.reader.viewMode === "fit-width";
+      state.reader.manualZoom = false;
       renderCurrentPdfPage();
     });
 
     byId("readerFitWidthBtn")?.addEventListener("click", () => {
       state.reader.fitWidth = !state.reader.fitWidth;
+      state.reader.viewMode = state.reader.fitWidth ? "fit-width" : "single";
+      state.reader.manualZoom = false;
       renderCurrentPdfPage();
     });
 
-    byId("readerFullscreenBtn")?.addEventListener("click", () => {
+    const toggleFullscreen = () => {
       const dlg = byId("bookReaderDialog");
       if (!dlg) return;
       if (!document.fullscreenElement) {
@@ -1675,6 +1911,21 @@
       } else {
         document.exitFullscreen?.().catch(() => {});
       }
+    };
+    byId("readerFullscreenBtn")?.addEventListener("click", toggleFullscreen);
+
+    const toggleShortcutsModal = (forceOpen) => {
+      const modal = byId("readerShortcutsModal");
+      if (!modal) return;
+      const next = typeof forceOpen === "boolean" ? forceOpen : modal.classList.contains("hidden");
+      state.reader.shortcutsOpen = next;
+      modal.classList.toggle("hidden", !next);
+      if (next) renderShortcutsModalContent();
+    };
+    byId("readerShortcutsBtn")?.addEventListener("click", () => toggleShortcutsModal());
+    byId("readerShortcutsCloseBtn")?.addEventListener("click", () => toggleShortcutsModal(false));
+    byId("readerShortcutsModal")?.addEventListener("click", (e) => {
+      if (e.target === byId("readerShortcutsModal")) toggleShortcutsModal(false);
     });
 
     byId("readerSearchToggleBtn")?.addEventListener("click", () => {
@@ -1770,10 +2021,89 @@
 
     document.addEventListener("keydown", (e) => {
       if (!state.reader.open) return;
-      if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
-      if (e.key === "Escape") closeReader();
-      else if (e.key === "ArrowRight") goToReaderPage(state.reader.currentPage + 1);
-      else if (e.key === "ArrowLeft") goToReaderPage(state.reader.currentPage - 1);
+      const target = e.target;
+      const isTyping = target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable);
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (isTyping) {
+          target.blur();
+          return;
+        }
+        const scModal = byId("readerShortcutsModal");
+        const searchDrawer = byId("readerSearchDrawer");
+        if (scModal && !scModal.classList.contains("hidden")) {
+          toggleShortcutsModal(false);
+        } else if (searchDrawer && !searchDrawer.classList.contains("hidden")) {
+          searchDrawer.classList.add("hidden");
+        } else if (state.reader.notesOpen) {
+          state.reader.notesOpen = false;
+          updateReaderToolbarUi();
+          if (state.reader.pdfDoc && (state.reader.fitWidth || state.reader.viewMode === "single")) {
+            renderCurrentPdfPage();
+          }
+        } else {
+          closeReader();
+        }
+        return;
+      }
+
+      if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const book = state.books.find((b) => b.id === state.reader.bookId);
+      const rtl = isBookRtl(book);
+
+      if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+        e.preventDefault();
+        goToReaderPage(state.reader.currentPage + 1);
+      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+        e.preventDefault();
+        goToReaderPage(state.reader.currentPage - 1);
+      } else if (e.key === "ArrowLeft" && state.reader.viewMode === "single") {
+        e.preventDefault();
+        goToReaderPage(state.reader.currentPage + (rtl ? 1 : -1));
+      } else if (e.key === "ArrowRight" && state.reader.viewMode === "single") {
+        e.preventDefault();
+        goToReaderPage(state.reader.currentPage + (rtl ? -1 : 1));
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        goToReaderPage(1);
+      } else if (e.key === "End" && state.reader.totalPages > 0) {
+        e.preventDefault();
+        goToReaderPage(state.reader.totalPages);
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        state.reader.fitWidth = false;
+        state.reader.manualZoom = true;
+        state.reader.scale = Math.min(3.0, state.reader.scale + 0.2);
+        renderCurrentPdfPage();
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        state.reader.fitWidth = false;
+        state.reader.manualZoom = true;
+        state.reader.scale = Math.max(0.45, state.reader.scale - 0.2);
+        renderCurrentPdfPage();
+      } else if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (e.key === "/") {
+        e.preventDefault();
+        const inp = byId("readerPageInput");
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      } else if (e.key === "n" || e.key === "N") {
+        e.preventDefault();
+        state.reader.notesOpen = !state.reader.notesOpen;
+        updateReaderToolbarUi();
+        if (state.reader.pdfDoc && (state.reader.fitWidth || state.reader.viewMode === "single")) {
+          renderCurrentPdfPage();
+        }
+      } else if (e.key === "?") {
+        e.preventDefault();
+        toggleShortcutsModal();
+      }
     });
   }
 

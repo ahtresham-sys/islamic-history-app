@@ -420,7 +420,16 @@ window.IslamicHistoryDB.ur.ui = {
     noMyNotes: "ابھی کوئی نوٹ محفوظ نہیں ہے۔ کسی بھی جلد کو کھول کر 'نوٹس' پینل میں نوٹ شامل کریں۔",
     exportTxtBtn: "⇩ .TXT برآمد کریں",
     exportJsonBtn: "⇩ .JSON برآمد کریں",
-    allBooksChip: "تمام کتب"
+    allBooksChip: "تمام کتب",
+    tarikhBookName: "تاریخ ابن کثیر",
+    usadBookName: "اسد الغابہ",
+    confirmDeleteNote: "کیا آپ واقعی یہ نوٹ حذف کرنا چاہتے ہیں؟",
+    shortcutsTitle: "⌨ کی بورڈ شارٹ کٹس",
+    singlePageMode: "صفحہ وار",
+    fitWidthMode: "چوڑائی فٹ",
+    prevVolumeBtn: "← پچھلی جلد / حصہ",
+    nextVolumeBtn: "اگلی جلد / حصہ →",
+    invalidPageMsg: "براہ کرم درست صفحہ نمبر درج کریں:"
   },
   notes: {
     heading: "ذاتی مطالعہ نوٹس اور تأثرات",
